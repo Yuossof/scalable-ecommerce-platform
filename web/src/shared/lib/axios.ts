@@ -16,7 +16,7 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL
  * is sent with `withCredentials` and no token is ever read or stored in JS.
  */
 export const axiosInstanace = axios.create({
-  baseURL: `${apiOrigin}/api`,
+  baseURL: `${apiOrigin}`,
   withCredentials: true,
 });
 
