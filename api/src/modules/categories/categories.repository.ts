@@ -4,7 +4,7 @@ import { CreateCategoryDTO, UpdateCategoryDTO } from "./categories.types.js";
 export class CategoriesRepository {
     async findByName(categoryName: string) {
         const [existingCategory] = await sql`
-          SELECT id FROM categories WHERE name = ${categoryName} LIMIT 1
+          SELECT id FROM categories WHERE name = ${categoryName} AND deleted_at IS NULL LIMIT 1
         `;
 
         return existingCategory
@@ -33,7 +33,10 @@ export class CategoriesRepository {
 
     async findAll() {
         const categories = await sql`
-          SELECT * FROM categories
+          SELECT id, name, slug, description, parent_id, image, created_at, updated_at
+          FROM categories
+          WHERE deleted_at IS NULL
+          ORDER BY created_at DESC
         `;
 
         return categories
@@ -48,7 +51,7 @@ export class CategoriesRepository {
               slug = ${data.slug},
               image = CASE WHEN ${shouldUpdateImage} THEN ${imageUrl ?? null} ELSE image END,
               updated_at = CURRENT_TIMESTAMP
-          WHERE id = ${id}
+          WHERE id = ${id} AND deleted_at IS NULL
           RETURNING id, name, slug, description, parent_id, image, created_at, updated_at
         `;
 
@@ -60,10 +63,29 @@ export class CategoriesRepository {
           UPDATE categories
           SET image = ${imageUrl},
               updated_at = CURRENT_TIMESTAMP
-          WHERE id = ${id}
+          WHERE id = ${id} AND deleted_at IS NULL
           RETURNING id, name, slug, description, parent_id, image, created_at, updated_at
         `;
 
+        return category
+    }
+
+    async countActiveProducts(categoryId: string): Promise<number> {
+        const [row] = await sql<{ count: number }[]>`
+          SELECT COUNT(*)::int AS count
+          FROM products
+          WHERE category_id = ${categoryId} AND deleted_at IS NULL
+        `;
+        return row?.count ?? 0
+    }
+
+    async softDelete(id: string) {
+        const [category] = await sql`
+          UPDATE categories
+          SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${id} AND deleted_at IS NULL
+          RETURNING id
+        `;
         return category
     }
 }

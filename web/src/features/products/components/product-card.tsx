@@ -36,14 +36,14 @@ const ProductCard = ({ product }: { product: Product }) => {
       {/* 1. Image & Overlay Area */}
       <div className="relative w-full md:h-48 h-40 overflow-hidden bg-bg-secondary">
         {/* Status Badge */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-bg-overlay backdrop-blur px-2 py-1 border border-border-secondary z-10">
+        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-bg-overlay backdrop-blur px-2 py-1 border border-border-secondary z-10 rounded-sm">
           <div
-            className={`w-1 h-1 rounded-full animate-pulse ${
-              stock > 0 ? "bg-primary" : "bg-red-500"
+            className={`w-1.5 h-1.5 rounded-full ${
+              stock > 0 ? "bg-emerald-500 animate-pulse" : "bg-red-500"
             }`}
           />
-          <span className="text-[8px] font-mono font-bold uppercase tracking-widest text-text-primary">
-            {stock > 0 ? "Live" : "Sold out"}
+          <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-text-primary">
+            {stock > 0 ? "In stock" : "Sold out"}
           </span>
         </div>
 
@@ -79,24 +79,24 @@ const ProductCard = ({ product }: { product: Product }) => {
         {/* Title & Specs Row */}
         <LinkButton
           href={`/products/${product.id}`}
-          className="flex justify-between items-start mb-3 cursor-pointer"
+          className="flex justify-between items-start gap-2 mb-3 cursor-pointer"
         >
-          <div className="space-y-0.5">
-            <h3 className="text-[12px] font-black uppercase tracking-tight text-text-primary italic">
+          <div className="space-y-0.5 min-h-[2.25rem]">
+            <h3 className="text-[12px] font-black uppercase tracking-tight text-text-primary italic line-clamp-2">
               {product.name}
             </h3>
           </div>
-          <ArrowUpRight className="w-3 h-3 text-text-faint group-hover:text-text-primary transition-colors" />
+          <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-text-faint group-hover:text-text-primary transition-colors" />
         </LinkButton>
 
         {/* 3. Bottom Row: Price & Action */}
         <div className="flex items-center justify-between pt-3 border-t border-border-tertiary">
-          <div className="flex flex-col -space-y-1">
-            <span className="text-[7px] font-bold text-text-subtle uppercase">
-              Fixed Price
+          <div className="flex flex-col -space-y-0.5">
+            <span className="text-[9px] font-bold text-text-subtle uppercase tracking-wider">
+              {maxPrice > minPrice ? "From" : "Price"}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-black tracking-tighter text-text-primary">
+              <span className="text-lg sm:text-xl font-black tracking-tighter text-text-primary">
                 {priceLabel}
               </span>
               {onSale && (

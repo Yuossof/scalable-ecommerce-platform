@@ -1,6 +1,8 @@
+import axios from "axios";
 import { API_ENDPOINTS } from "@/shared/lib/api/endpoints";
 import { axiosInstanace, refreshSession } from "@/shared/lib/axios";
 import { handleApiError } from "@/shared/lib/errors/handleApiError";
+import type { UserProfile } from "@/shared/types/api";
 
 export interface RegisterInput {
   name: string;
@@ -29,6 +31,11 @@ interface LoginResponse {
   success: boolean;
   message: string;
   data: { userId: string };
+}
+
+interface MeResponse {
+  success: boolean;
+  data: UserProfile;
 }
 
 interface RefreshResponse {
@@ -70,9 +77,30 @@ export const loginService = async (data: LoginInput): Promise<{ userId: string }
 };
 
 /**
- * Probes the session. Resolves when a valid refresh cookie exists (and rotates
- * the access cookie), rejects with a 401 otherwise. Used as the `useAuth` check
- * because the backend exposes no `/auth/me` endpoint.
+ * Fetches the authenticated user's profile (`GET /auth/me`), refreshing the
+ * access cookie once if expired. Returns `null` when unauthenticated so public
+ * storefront pages never trigger an unwanted redirect.
+ */
+export const getSessionUserService = async (): Promise<UserProfile | null> => {
+  try {
+    const res = await axiosInstanace.get<MeResponse>(API_ENDPOINTS.AUTH.ME);
+    return res.data.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      try {
+        await refreshSession();
+        const retryRes = await axiosInstanace.get<MeResponse>(API_ENDPOINTS.AUTH.ME);
+        return retryRes.data.data;
+      } catch {
+        return null;
+      }
+    }
+    throw handleApiError(error);
+  }
+};
+
+/**
+ * Probes the session and rotates the access cookie.
  */
 export const refreshSessionService = async (): Promise<RefreshResponse> => {
   try {

@@ -154,3 +154,63 @@ describe("ProductsService.listCatalogWithSkus", () => {
         assert.equal(result.products.length, 1);
     });
 });
+
+describe("ProductsService admin CRUD", () => {
+    it("creates product using cover_url when file is omitted and supports update & soft-delete", async () => {
+        let deletedId = "";
+        let updatedPayload: Record<string, unknown> | undefined;
+        const existingProduct = {
+            id: "prod-1",
+            name: "Keyboard",
+            description: "Mechanical",
+            summary: "Tactile",
+            cover: "https://example.com/kb.jpg",
+            images: [],
+            category_id: "cat-1",
+            is_featured: false,
+            created_at: "2026-01-01T00:00:00Z",
+            skus: [],
+        };
+
+        const repository = {
+            create: async (data: { name: string }, cover: string) => ({
+                product: { ...existingProduct, name: data.name, cover },
+            }),
+            getProductById: async (id: string) => (id === "prod-1" ? existingProduct : undefined),
+            updateProduct: async (_id: string, fields: Record<string, unknown>) => {
+                updatedPayload = fields;
+                return { ...existingProduct, ...fields };
+            },
+            softDeleteProduct: async (id: string) => {
+                deletedId = id;
+                return id === "prod-1" ? { id } : undefined;
+            },
+        };
+
+        const service = new ProductsService(repository as never, {} as never);
+
+        const created = await service.createProduct(
+            {
+                name: "Keyboard Pro",
+                description: "Desc",
+                summary: "Sum",
+                category_id: "cat-1",
+                cover_url: "https://example.com/cover.jpg",
+            },
+            []
+        );
+        assert.equal(created.product.cover, "https://example.com/cover.jpg");
+
+        await service.updateProduct("prod-1", { name: "Keyboard Ultra", is_featured: true });
+        assert.equal(updatedPayload?.name, "Keyboard Ultra");
+        assert.equal(updatedPayload?.is_featured, true);
+
+        await service.deleteProduct("prod-1");
+        assert.equal(deletedId, "prod-1");
+
+        await assert.rejects(
+            service.deleteProduct("missing"),
+            (err: BaseError) => err.name === "ProductNotFound" && err.statusCode === 404
+        );
+    });
+});

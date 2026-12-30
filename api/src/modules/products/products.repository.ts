@@ -17,12 +17,13 @@ export class ProductsRepository {
     async create(
         data: CreateProductDTO,
         cover_url: string,
-        productImages: string[]
+        productImages: string[],
+        isFeatured = false
     ): Promise<{ product: IProduct }> {
         const [product] = await sql<IProduct[]>`
-            INSERT INTO products (name, description, summary, cover, category_id, images)
-            VALUES (${data.name}, ${data.description}, ${data.summary}, ${cover_url}, ${data.category_id}, ${productImages})
-            RETURNING id, name, description, summary, cover, category_id, images
+            INSERT INTO products (name, description, summary, cover, category_id, images, is_featured)
+            VALUES (${data.name}, ${data.description ?? ""}, ${data.summary ?? ""}, ${cover_url}, ${data.category_id}, ${productImages}, ${isFeatured})
+            RETURNING id, name, description, summary, cover, category_id, images, is_featured, created_at
         `
         return { product }
     }
@@ -56,7 +57,7 @@ export class ProductsRepository {
                 ) FILTER (WHERE ps.id IS NOT NULL), '[]'
               ) AS skus
            FROM products p
-           LEFT JOIN products_skus ps ON p.id = ps.product_id
+           LEFT JOIN products_skus ps ON p.id = ps.product_id AND ps.deleted_at IS NULL
            WHERE p.deleted_at IS NULL
            GROUP BY p.id
            ORDER BY p.created_at DESC;
@@ -135,7 +136,7 @@ export class ProductsRepository {
                    ) AS skus
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id
-            LEFT JOIN products_skus ps ON p.id = ps.product_id
+            LEFT JOIN products_skus ps ON p.id = ps.product_id AND ps.deleted_at IS NULL
             WHERE p.deleted_at IS NULL
             GROUP BY p.id, c.slug
           )
@@ -260,7 +261,7 @@ export class ProductsRepository {
                 ) FILTER (WHERE ps.id IS NOT NULL), '[]'
               ) AS skus
            FROM products p
-           INNER JOIN products_skus ps ON p.id = ps.product_id
+           INNER JOIN products_skus ps ON p.id = ps.product_id AND ps.deleted_at IS NULL
            INNER JOIN order_items oi ON oi.products_sku_id = ps.id
            WHERE p.deleted_at IS NULL
            GROUP BY p.id
@@ -302,11 +303,77 @@ export class ProductsRepository {
           ) as skus
           FROM
           products p
-          LEFT JOIN products_skus ps ON p.id = ps.product_id
+          LEFT JOIN products_skus ps ON p.id = ps.product_id AND ps.deleted_at IS NULL
           WHERE p.id = ${productId} AND p.deleted_at IS NULL
           GROUP BY p.id
         `
         return product
+    }
+
+    async updateProduct(
+        productId: string,
+        fields: {
+            name: string;
+            description: string;
+            summary: string;
+            category_id: string;
+            is_featured: boolean;
+            cover: string;
+            images: string[];
+        }
+    ) {
+        const [product] = await sql<IProduct[]>`
+          UPDATE products
+          SET name = ${fields.name},
+              description = ${fields.description},
+              summary = ${fields.summary},
+              category_id = ${fields.category_id},
+              is_featured = ${fields.is_featured},
+              cover = ${fields.cover},
+              images = ${fields.images},
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${productId} AND deleted_at IS NULL
+          RETURNING id, name, description, summary, cover, category_id, images, is_featured, created_at
+        `
+        return product
+    }
+
+    async softDeleteProduct(productId: string) {
+        return sql.begin(async (tx) => {
+            const [product] = await tx<{ id: string }[]>`
+              UPDATE products
+              SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ${productId} AND deleted_at IS NULL
+              RETURNING id
+            `
+
+            if (!product) return undefined
+
+            await tx`
+              UPDATE products_skus
+              SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+              WHERE product_id = ${productId} AND deleted_at IS NULL
+            `
+
+            return product
+        })
+    }
+
+    async findSkuById(skuId: string) {
+        const [sku] = await sql<ISku[]>`
+          SELECT id, product_id, sku, quantity, price, cover, images, compare_at_price, created_at
+          FROM products_skus
+          WHERE id = ${skuId} AND deleted_at IS NULL
+          LIMIT 1
+        `
+        return sku
+    }
+
+    async findSkuByCode(skuCode: string) {
+        const [sku] = await sql<{ id: string }[]>`
+          SELECT id FROM products_skus WHERE sku = ${skuCode} LIMIT 1
+        `
+        return sku
     }
 
     async createSku(data: CreateSkuDTO, images: string[], cover: string) {
@@ -327,6 +394,42 @@ export class ProductsRepository {
         return sku
     }
 
+    async updateSku(
+        skuId: string,
+        fields: {
+            sku: string;
+            quantity: number;
+            price: number;
+            compare_at_price: number | null;
+            cover: string;
+            images: string[];
+        }
+    ) {
+        const [updated] = await sql<ISku[]>`
+          UPDATE products_skus
+          SET sku = ${fields.sku},
+              quantity = ${fields.quantity},
+              price = ${fields.price},
+              compare_at_price = ${fields.compare_at_price},
+              cover = ${fields.cover},
+              images = ${fields.images},
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${skuId} AND deleted_at IS NULL
+          RETURNING *
+        `
+        return updated
+    }
+
+    async softDeleteSku(skuId: string) {
+        const [deleted] = await sql<{ id: string; product_id: string }[]>`
+          UPDATE products_skus
+          SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${skuId} AND deleted_at IS NULL
+          RETURNING id, product_id
+        `
+        return deleted
+    }
+
     async setFeatured(productId: string, isFeatured: boolean) {
         const [product] = await sql`
           UPDATE products SET is_featured = ${isFeatured}, updated_at = CURRENT_TIMESTAMP
@@ -337,10 +440,10 @@ export class ProductsRepository {
     }
 
     async setCompareAtPrice(skuId: string, compareAtPrice: number | null) {
-        const [sku] = await sql`
+        const [sku] = await sql<{ id: string; product_id: string; compare_at_price: string | null }[]>`
           UPDATE products_skus SET compare_at_price = ${compareAtPrice}, updated_at = CURRENT_TIMESTAMP
-          WHERE id = ${skuId}
-          RETURNING id, compare_at_price
+          WHERE id = ${skuId} AND deleted_at IS NULL
+          RETURNING id, product_id, compare_at_price
         `
         return sku
     }

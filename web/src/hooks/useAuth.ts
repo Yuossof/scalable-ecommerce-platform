@@ -2,22 +2,20 @@
 
 import { useCallback, useEffect } from "react";
 import { mutate as globalMutate } from "swr";
-import {
-  logoutService,
-  refreshSessionService,
-} from "@/shared/services/auth.service";
 import useSWR from "swr";
+import {
+  getSessionUserService,
+  logoutService,
+} from "@/shared/services/auth.service";
 
 /**
- * Session probe. The backend exposes no `/auth/me`, so the only way to know
- * whether the HTTP-only cookies are still valid is to call `GET /auth/refresh`
- * (which also rotates the access cookie). Cookies survive page reloads, so the
- * same probe restores the auth state on every fresh mount.
+ * Session & RBAC hook backed by `GET /auth/me` (with transparent single-flight
+ * refresh fallback). Returns the authenticated user's profile and role helpers.
  */
 export function useAuth() {
   const { data, error, isLoading, mutate } = useSWR(
     "auth/session",
-    refreshSessionService,
+    getSessionUserService,
     {
       shouldRetryOnError: false,
       revalidateOnFocus: false,
@@ -31,7 +29,7 @@ export function useAuth() {
       void mutate();
     };
     const onLoggedOut = () => {
-      void globalMutate("auth/session", undefined, { revalidate: false });
+      void globalMutate("auth/session", null, { revalidate: false });
     };
 
     window.addEventListener("auth:changed", onChanged);
@@ -55,8 +53,15 @@ export function useAuth() {
     window.dispatchEvent(new CustomEvent("auth:logged-out"));
   }, []);
 
+  const user = data ?? null;
+  const role = user?.role ?? null;
+
   return {
-    isAuthenticated: Boolean(data) && !error,
+    user,
+    role,
+    isAuthenticated: Boolean(user) && !error,
+    isAdmin: role === "admin" || role === "super_admin",
+    isSuperAdmin: role === "super_admin",
     isLoading,
     isError: Boolean(error),
     refreshUser: mutate,

@@ -12,13 +12,15 @@ import { useToast } from '@/shared/hooks/use-toast'
 const Categories = () => {
     const toast = useToast()
     const dispatch = useDispatch<AppDispatch>()
-    const { items, loading, error } = useSelector(
+    const { items, loading, error, hasFetched } = useSelector(
         (state: RootState) => state.categories
     )
 
     useEffect(() => {
-        dispatch(fetchCategories())
-    }, [dispatch])
+        if (!hasFetched && !loading) {
+            dispatch(fetchCategories())
+        }
+    }, [dispatch, hasFetched, loading])
 
 
     useEffect(() => {
@@ -62,8 +64,8 @@ const Categories = () => {
                                 name={cat.name}
                                 image={cat.image}
                                 sizes="(max-width: 640px) 80px, 96px"
-                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-primary-light group-hover:scale-110 transition-transform"
-                                fallbackClassName="text-primary text-2xl font-black uppercase"
+                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-slate-100 group-hover:scale-105 transition-transform"
+                                fallbackClassName="text-slate-800 text-2xl font-black uppercase"
                             />
 
                             <span className="text-xs sm:text-sm font-medium text-gray-600 text-center">

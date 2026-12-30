@@ -25,7 +25,7 @@ const MobileMenu = ({
   onRetryCategories,
 }: MobileMenuProps) => {
   const router = useRouter()
-  const { isAuthenticated, isLoading, logout } = useAuth()
+  const { isAuthenticated, isAdmin, isLoading, logout } = useAuth()
 
   const handleLogout = async () => {
     await logout()
@@ -51,6 +51,11 @@ const MobileMenu = ({
             <>
               <Link href="/account/orders" onClick={onClose} className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">My orders</Link>
               <Link href="/account/addresses" onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Addresses</Link>
+              {isAdmin && (
+                <Link href="/admin" onClick={onClose} className="col-span-2 rounded-lg bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-slate-800">
+                  Admin Dashboard
+                </Link>
+              )}
               <button type="button" onClick={() => void handleLogout()} disabled={isLoading} className="col-span-2 rounded-lg px-4 py-2 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">Sign out</button>
             </>
           )}

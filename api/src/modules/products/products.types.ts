@@ -3,6 +3,19 @@ export interface CreateProductDTO {
     description: string;
     summary: string;
     category_id: string;
+    is_featured?: boolean | string;
+    cover_url?: string;
+    images_urls?: string[];
+}
+
+export interface UpdateProductDTO {
+    name?: string;
+    description?: string;
+    summary?: string;
+    category_id?: string;
+    is_featured?: boolean | string;
+    cover_url?: string;
+    images_urls?: string[];
 }
 
 // Product skus
@@ -13,6 +26,15 @@ export interface CreateSkuDTO {
     attributes_ids: string[],
     quantity: number | string;
     compare_at_price?: number | string | null;
+    cover_url?: string;
+}
+
+export interface UpdateSkuDTO {
+    sku?: string;
+    price?: number | string;
+    quantity?: number | string;
+    compare_at_price?: number | string | null;
+    cover_url?: string;
 }
 
 export interface IProduct {

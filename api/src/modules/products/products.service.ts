@@ -10,6 +10,8 @@ import {
     PriceRangeFilter,
     ProductSortOption,
     RawProductListQuery,
+    UpdateProductDTO,
+    UpdateSkuDTO,
 } from "./products.types.js";
 import { BaseError } from "../../common/errors/base.error.js";
 import { client } from "../../config/redis.js";
@@ -52,6 +54,16 @@ function parseOptionalNonNegativeNumber(value: string | number | undefined): num
     return parsed;
 }
 
+function parseBooleanFlag(value: boolean | string | undefined, fallback = false): boolean {
+    if (typeof value === "boolean") return value;
+    if (typeof value === "string") {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === "true" || normalized === "1") return true;
+        if (normalized === "false" || normalized === "0") return false;
+    }
+    return fallback;
+}
+
 export class ProductsService {
     private productRepository: ProductsRepository
     private s3StorageService: S3StorageService
@@ -61,23 +73,97 @@ export class ProductsService {
         this.s3StorageService = s3StorageService
     }
 
-    async createProduct(data: CreateProductDTO, images: Express.Multer.File[], cover: Express.Multer.File) {
-        if (!cover) {
+    private async invalidateProductCache(productId?: string) {
+        if (!productId || !client.isOpen) return;
+        try {
+            await client.del(`product:${productId}`);
+        } catch {
+            // Cache invalidation should never fail a completed DB mutation.
+        }
+    }
+
+    async createProduct(data: CreateProductDTO, images: Express.Multer.File[], cover?: Express.Multer.File) {
+        if (!data?.name?.trim() || !data?.category_id?.trim()) {
+            throw new BaseError("InvalidProduct", 400, true, "Product name and category are required")
+        }
+
+        const coverUrlInput = data.cover_url?.trim();
+        if (!cover && !coverUrlInput) {
             throw new BaseError("ProductCoverRequired", 400, true, "A product cover image is required")
         }
 
-        let productImages: string[] = []
+        let productImages: string[] = Array.isArray(data.images_urls) ? data.images_urls : []
 
-        const cover_url = await this.s3StorageService.uploadImage(cover)
+        const cover_url = cover
+            ? await this.s3StorageService.uploadImage(cover)
+            : coverUrlInput!
 
         for (const img of images) {
             const url = await this.s3StorageService.uploadImage(img)
             productImages.push(url)
         }
 
-        const product = await this.productRepository.create(data, cover_url, productImages)
+        const isFeatured = parseBooleanFlag(data.is_featured, false)
+        const product = await this.productRepository.create(
+            { ...data, name: data.name.trim(), description: data.description?.trim() ?? "", summary: data.summary?.trim() ?? "" },
+            cover_url,
+            productImages,
+            isFeatured
+        )
 
         return product
+    }
+
+    async updateProduct(
+        productId: string,
+        data: UpdateProductDTO,
+        images: Express.Multer.File[] = [],
+        cover?: Express.Multer.File
+    ) {
+        const existing = await this.productRepository.getProductById(productId)
+        if (!existing) {
+            throw new BaseError("ProductNotFound", 404, true, "Product not found")
+        }
+
+        const nextName = data.name !== undefined ? data.name.trim() : existing.name
+        if (!nextName) {
+            throw new BaseError("InvalidProduct", 400, true, "Product name cannot be empty")
+        }
+
+        const nextCover = cover
+            ? await this.s3StorageService.uploadImage(cover)
+            : data.cover_url?.trim() || existing.cover
+
+        const uploadedImages: string[] = []
+        for (const img of images) {
+            uploadedImages.push(await this.s3StorageService.uploadImage(img))
+        }
+
+        const nextImages = uploadedImages.length > 0
+            ? [...(Array.isArray(data.images_urls) ? data.images_urls : existing.images ?? []), ...uploadedImages]
+            : (Array.isArray(data.images_urls) ? data.images_urls : existing.images ?? [])
+
+        const updated = await this.productRepository.updateProduct(productId, {
+            name: nextName,
+            description: data.description !== undefined ? data.description.trim() : (existing.description ?? ""),
+            summary: data.summary !== undefined ? data.summary.trim() : (existing.summary ?? ""),
+            category_id: data.category_id?.trim() || existing.category_id,
+            is_featured: parseBooleanFlag(data.is_featured, Boolean(existing.is_featured)),
+            cover: nextCover,
+            images: nextImages,
+        })
+
+        await this.invalidateProductCache(productId)
+        return updated
+    }
+
+    async deleteProduct(productId: string) {
+        const deleted = await this.productRepository.softDeleteProduct(productId)
+        if (!deleted) {
+            throw new BaseError("ProductNotFound", 404, true, "Product not found")
+        }
+        await this.invalidateProductCache(productId)
+        return deleted
     }
 
     async listProducts(page: number, limit: number) {
@@ -99,10 +185,11 @@ export class ProductsService {
     }
 
     async getProduct(productId: string) {
-        const cachedProduct = await client.get(`product:${productId}`)
-
-        if (cachedProduct) {
-            return JSON.parse(cachedProduct)
+        if (client.isOpen) {
+            const cachedProduct = await client.get(`product:${productId}`)
+            if (cachedProduct) {
+                return JSON.parse(cachedProduct)
+            }
         }
 
         const product = await this.productRepository.getProductById(productId)
@@ -110,14 +197,21 @@ export class ProductsService {
             throw new BaseError("ProductNotFound", 404, true, "Product not found")
         }
 
-        await client.set(`product:${productId}`, JSON.stringify(product), { EX: 600 })
+        if (client.isOpen) {
+            await client.set(`product:${productId}`, JSON.stringify(product), { EX: 600 })
+        }
 
         return product
     }
 
-    async createSku(data: CreateSkuDTO, images: Express.Multer.File[], cover: Express.Multer.File) {
-        if (!cover) {
+    async createSku(data: CreateSkuDTO, images: Express.Multer.File[], cover?: Express.Multer.File) {
+        const coverUrlInput = data.cover_url?.trim()
+        if (!cover && !coverUrlInput) {
             throw new BaseError("SkuCoverRequired", 400, true, "A SKU cover image is required")
+        }
+
+        if (!data.sku?.trim() || !data.product_id?.trim()) {
+            throw new BaseError("InvalidSku", 400, true, "Product ID and SKU code are required")
         }
 
         const hasEmptyValue = (value: number | string) =>
@@ -138,20 +232,97 @@ export class ProductsService {
 
         const compareAtPrice = this.normalizeCompareAtPrice(data.compare_at_price)
 
+        if (typeof this.productRepository.findSkuByCode === "function") {
+            const existingCode = await this.productRepository.findSkuByCode(data.sku.trim())
+            if (existingCode) {
+                throw new BaseError("SkuAlreadyExists", 409, true, "A SKU with this code already exists")
+            }
+        }
+
         let skuImages: string[] = []
 
-        const cover_url = await this.s3StorageService.uploadImage(cover)
+        const cover_url = cover
+            ? await this.s3StorageService.uploadImage(cover)
+            : coverUrlInput!
 
         for (const img of images) {
             const url = await this.s3StorageService.uploadImage(img)
             skuImages.push(url)
         }
 
-        return this.productRepository.createSku(
-            { ...data, quantity, price, compare_at_price: compareAtPrice },
+        const created = await this.productRepository.createSku(
+            { ...data, sku: data.sku.trim(), quantity, price, compare_at_price: compareAtPrice },
             skuImages,
             cover_url
         )
+        await this.invalidateProductCache(data.product_id)
+        return created
+    }
+
+    async updateSku(
+        skuId: string,
+        data: UpdateSkuDTO,
+        images: Express.Multer.File[] = [],
+        cover?: Express.Multer.File
+    ) {
+        const existing = await this.productRepository.findSkuById(skuId)
+        if (!existing) {
+            throw new BaseError("SkuNotFound", 404, true, "Product SKU not found")
+        }
+
+        const nextQuantity = data.quantity !== undefined ? Number(data.quantity) : Number(existing.quantity)
+        const nextPrice = data.price !== undefined ? Number(data.price) : Number(existing.price)
+
+        if (
+            !Number.isSafeInteger(nextQuantity) ||
+            nextQuantity < 0 ||
+            !Number.isFinite(nextPrice) ||
+            nextPrice < 0
+        ) {
+            throw new BaseError("InvalidSku", 400, true, "SKU quantity and price must be valid non-negative values")
+        }
+
+        const nextSkuCode = data.sku !== undefined ? data.sku.trim() : existing.sku
+        if (!nextSkuCode) {
+            throw new BaseError("InvalidSku", 400, true, "SKU code cannot be empty")
+        }
+
+        const nextCompareAtPrice = data.compare_at_price !== undefined
+            ? this.normalizeCompareAtPrice(data.compare_at_price)
+            : (existing.compare_at_price === null || existing.compare_at_price === undefined
+                ? null
+                : Number(existing.compare_at_price))
+
+        const nextCover = cover
+            ? await this.s3StorageService.uploadImage(cover)
+            : data.cover_url?.trim() || existing.cover
+
+        const uploadedImages: string[] = []
+        for (const img of images) {
+            uploadedImages.push(await this.s3StorageService.uploadImage(img))
+        }
+        const nextImages = uploadedImages.length > 0 ? uploadedImages : (existing.images ?? [])
+
+        const updated = await this.productRepository.updateSku(skuId, {
+            sku: nextSkuCode,
+            quantity: nextQuantity,
+            price: nextPrice,
+            compare_at_price: nextCompareAtPrice,
+            cover: nextCover,
+            images: nextImages,
+        })
+
+        await this.invalidateProductCache(existing.product_id)
+        return updated
+    }
+
+    async deleteSku(skuId: string) {
+        const deleted = await this.productRepository.softDeleteSku(skuId)
+        if (!deleted) {
+            throw new BaseError("SkuNotFound", 404, true, "Product SKU not found")
+        }
+        await this.invalidateProductCache(deleted.product_id)
+        return deleted
     }
 
     async listAllWithSkus() {
@@ -261,6 +432,7 @@ export class ProductsService {
         if (!product) {
             throw new BaseError("ProductNotFound", 404, true, "Product not found")
         }
+        await this.invalidateProductCache(productId)
         return product
     }
 
@@ -270,6 +442,7 @@ export class ProductsService {
         if (!sku) {
             throw new BaseError("SkuNotFound", 404, true, "Product SKU not found")
         }
+        await this.invalidateProductCache(sku.product_id)
         return sku
     }
 

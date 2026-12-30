@@ -8,6 +8,7 @@ import {
   Menu,
   Phone,
   Search,
+  ShieldCheck,
   ShoppingCart,
   Truck,
   UserRound,
@@ -109,7 +110,7 @@ const MainHeader = ({
   onRetryCategories,
 }: HeaderCategoriesProps) => {
   const router = useRouter()
-  const { isAuthenticated, logout } = useAuth()
+  const { isAuthenticated, isAdmin, logout } = useAuth()
   const dispatch = useDispatch<AppDispatch>()
   const count = useSelector(selectCartCount)
   const subtotal = useSelector(selectCartSubtotal)
@@ -220,6 +221,15 @@ const MainHeader = ({
               </Link>
             ) : (
               <>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 lg:flex"
+                  >
+                    <ShieldCheck aria-hidden="true" className="size-4 text-orange-400" />
+                    <span>Admin</span>
+                  </Link>
+                )}
                 <Link href="/account/orders" className="hidden items-center gap-2 rounded-xl px-2.5 py-2 transition-colors hover:bg-slate-100 lg:flex">
                   <UserRound aria-hidden="true" className="size-5 text-slate-700" />
                   <span className="text-left">

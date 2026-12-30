@@ -78,6 +78,18 @@ export class AuthController {
     }
   }
 
+  me = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user = await this.authService.getProfile(req.user.userId)
+      return res.status(200).json({
+        success: true,
+        data: user,
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const refreshToken = req.cookies?.refreshToken

@@ -65,6 +65,10 @@ export class AuthService {
       throw new BaseError("UserNotFound", 404, true, "User does not exist");
     }
 
+    if (existingUser.is_active === false) {
+      throw new BaseError("AccountDisabled", 403, true, "Your account has been disabled. Contact an administrator.");
+    }
+
     const isPasswordMatch = await bcrypt.compare(
       data.password,
       existingUser.password,
@@ -134,6 +138,17 @@ export class AuthService {
   }
 
 
+  async getProfile(userId: string) {
+    const user = await this.authRepository.findPublicById(userId)
+    if (!user) {
+      throw new BaseError("UserNotFound", 404, true, "Authenticated user not found")
+    }
+    if (user.is_active === false) {
+      throw new BaseError("AccountDisabled", 403, true, "Your account has been disabled")
+    }
+    return user
+  }
+
   async refresh(userId: string, incomingRefreshToken: string) {
     if (!incomingRefreshToken) {
       throw new BaseError("InvalidRefreshToken", 401, true, "Invalid or expired refresh token");
@@ -142,6 +157,13 @@ export class AuthService {
     const storedToken = await client.get(`refresh_token:${userId}`) // redis
     if (!storedToken || storedToken !== incomingRefreshToken) {
       throw new BaseError("InvalidRefreshToken", 401, true, "Invalid or expired refresh token");
+    }
+
+    if (typeof this.authRepository.findPublicById === "function") {
+      const user = await this.authRepository.findPublicById(userId)
+      if (!user || user.is_active === false) {
+        throw new BaseError("InvalidRefreshToken", 401, true, "Account is unavailable")
+      }
     }
 
     const accessToken = this.tokenService.generateAccessToken(userId)

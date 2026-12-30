@@ -216,3 +216,87 @@ export interface CouponPreview {
   discount: number;
   total: number;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                               Users & Admin                                */
+/* -------------------------------------------------------------------------- */
+
+export type UserRole = "user" | "admin" | "super_admin";
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  is_verified: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string | null;
+}
+
+export interface AdminUser extends UserProfile {
+  orders_count: number;
+  total_spent: number;
+}
+
+export interface RoleDefinition {
+  name: UserRole;
+  label: string;
+  description: string | null;
+  permissions: string[];
+}
+
+export interface AdminOrder extends Order {
+  customer_name: string | null;
+  customer_email: string | null;
+}
+
+export interface AdminCoupon {
+  id: string;
+  code: string;
+  discount_type: "percentage" | "fixed";
+  discount_value: number;
+  expires_at: string;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface AdminStats {
+  orders: {
+    total_orders: number;
+    paid_orders: number;
+    pending_orders: number;
+    total_revenue: number;
+  };
+  products: {
+    total_products: number;
+    featured_products: number;
+    total_skus: number;
+    low_stock_skus: number;
+    out_of_stock_skus: number;
+  };
+  users: {
+    total_users: number;
+    total_customers: number;
+    total_admins: number;
+    active_users: number;
+  };
+  statusBreakdown: Array<{ status: string; count: number }>;
+  recentOrders: Array<{
+    id: string;
+    total: number;
+    status: string;
+    payment_status: string | null;
+    created_at: string;
+    customer_name: string | null;
+    customer_email: string | null;
+  }>;
+  lowStockSkus: Array<{
+    id: string;
+    sku: string;
+    quantity: number;
+    price: number;
+    product_id: string;
+    product_name: string;
+  }>;
+}

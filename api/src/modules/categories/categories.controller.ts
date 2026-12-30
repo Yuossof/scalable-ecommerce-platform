@@ -56,4 +56,17 @@ export class CategoriesController {
             next(error)
         }
     }
+
+    deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const id = req.params.id as string
+            await this.categoryService.delete(id)
+            return res.status(200).json({
+                success: true,
+                message: "Category deleted"
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
 }

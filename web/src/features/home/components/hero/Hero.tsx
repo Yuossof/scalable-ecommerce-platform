@@ -190,8 +190,8 @@ const Hero = () => {
               key={index}
               className="flex items-center gap-3 bg-white rounded-xl p-4"
             >
-              <div className="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center shrink-0">
-                <span className="text-primary text-lg">
+              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+                <span className="text-slate-800 text-lg">
                   {feature.icon === 'Truck' && '🚚'}
                   {feature.icon === 'Shield' && '🛡️'}
                   {feature.icon === 'RotateCcw' && '↩️'}

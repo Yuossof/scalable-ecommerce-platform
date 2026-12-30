@@ -86,4 +86,24 @@ export class CategoriesService {
 
         return updatedCategory
     }
+
+    async delete(id: string) {
+        const existingCategory = await this.repository.findById(id)
+        if (!existingCategory) {
+            throw new BaseError("CategoryNotFound", 404, true, "Category not found")
+        }
+
+        const activeProducts = await this.repository.countActiveProducts(id)
+        if (activeProducts > 0) {
+            throw new BaseError(
+                "CategoryInUse",
+                409,
+                true,
+                `Cannot delete category while ${activeProducts} active product(s) belong to it`
+            )
+        }
+
+        await this.repository.softDelete(id)
+        return { id }
+    }
 }

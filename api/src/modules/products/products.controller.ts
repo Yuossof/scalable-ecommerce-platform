@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { ProductsService } from "./products.service.js";
-import { CreateProductAttributeDTO, CreateSkuDTO } from "./products.types.js";
+import { CreateProductAttributeDTO, CreateSkuDTO, UpdateProductDTO, UpdateSkuDTO } from "./products.types.js";
 
 export class ProductsController {
   private productService: ProductsService
@@ -11,20 +11,50 @@ export class ProductsController {
 
   createProduct = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const files = req.files as {
+      const files = (req.files ?? {}) as {
         images?: Express.Multer.File[];
         cover?: Express.Multer.File[];
       };
 
       const images = files.images ?? [];
-      const cover = files.cover?.[0] as Express.Multer.File
+      const cover = files.cover?.[0]
 
       const data = req.body
 
       const product = await this.productService.createProduct(data, images, cover)
 
-      res.status(200).json({ data: product, success: true })
+      res.status(201).json({ data: product, success: true })
 
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  updateProduct = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const files = (req.files ?? {}) as {
+        images?: Express.Multer.File[];
+        cover?: Express.Multer.File[];
+      };
+
+      const images = files.images ?? [];
+      const cover = files.cover?.[0]
+      const data = req.body as UpdateProductDTO
+      const productId = req.params.productId as string
+
+      const product = await this.productService.updateProduct(productId, data, images, cover)
+
+      return res.status(200).json({ data: product, success: true })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  deleteProduct = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const productId = req.params.productId as string
+      await this.productService.deleteProduct(productId)
+      return res.status(200).json({ success: true, message: "Product deleted" })
     } catch (error) {
       next(error)
     }
@@ -93,7 +123,7 @@ export class ProductsController {
         req.params.productId as string,
         Boolean(req.body?.is_featured)
       )
-      return res.status(200).json({ data: product })
+      return res.status(200).json({ data: product, success: true })
     } catch (error) {
       next(error)
     }
@@ -106,7 +136,7 @@ export class ProductsController {
         req.params.skuId as string,
         value === null || value === "" ? null : Number(value)
       )
-      return res.status(200).json({ data: sku })
+      return res.status(200).json({ data: sku, success: true })
     } catch (error) {
       next(error)
     }
@@ -125,19 +155,53 @@ export class ProductsController {
 
   createSku = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const files = req.files as {
+      const files = (req.files ?? {}) as {
         images?: Express.Multer.File[];
         cover?: Express.Multer.File[];
       };
 
       const images = files.images ?? [];
-      const cover = files.cover?.[0] as Express.Multer.File
+      const cover = files.cover?.[0]
 
       const data = req.body as CreateSkuDTO
       const sku = await this.productService.createSku(data, images, cover)
       return res.status(201).json({
         data: sku,
+        success: true,
         message: "Product sku created"
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  updateSku = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const files = (req.files ?? {}) as {
+        images?: Express.Multer.File[];
+        cover?: Express.Multer.File[];
+      };
+
+      const images = files.images ?? [];
+      const cover = files.cover?.[0]
+      const data = req.body as UpdateSkuDTO
+      const sku = await this.productService.updateSku(req.params.skuId as string, data, images, cover)
+      return res.status(200).json({
+        data: sku,
+        success: true,
+        message: "Product sku updated"
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  deleteSku = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.productService.deleteSku(req.params.skuId as string)
+      return res.status(200).json({
+        success: true,
+        message: "Product sku deleted"
       })
     } catch (error) {
       next(error)

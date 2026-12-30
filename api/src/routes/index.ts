@@ -8,10 +8,14 @@ import addressRoutes from "../modules/addresses/addresses.routes.js"
 import favoriteRoutes from "../modules/favorites/favorites.routes.js"
 import couponRoutes from "../modules/coupons/coupons.routes.js"
 import webhookRoutes from "../modules/webhooks/webhooks.routes.js"
+import userRoutes from "../modules/user/user.routes.js"
+import adminRoutes from "../modules/admin/admin.routes.js"
 
 const router = Router();
 
 router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
+router.use("/admin", adminRoutes);
 router.use("/categories", categoryRoutes)
 router.use("/products", productRoutes)
 router.use("/orders", orderRoutes)

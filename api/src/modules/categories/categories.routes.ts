@@ -14,9 +14,10 @@ const s3StorageService = new S3StorageService()
 const categoriesService = new CategoriesService(categoriesRepository, s3StorageService)
 const categoriesController = new CategoriesController(categoriesService)
 
-router.post("/", isAuthenticated, requireRole("user"), upload.single("image"), categoriesController.createCategory)
+router.post("/", isAuthenticated, requireRole("admin", "super_admin"), upload.single("image"), categoriesController.createCategory)
 router.get("/", categoriesController.getCategories)
-router.put("/:id", isAuthenticated, requireRole("user"), upload.single("image"), categoriesController.updateCategory)
-router.patch("/:id/image", isAuthenticated, requireRole("user"), upload.single("image"), categoriesController.updateCategoryImage)
+router.put("/:id", isAuthenticated, requireRole("admin", "super_admin"), upload.single("image"), categoriesController.updateCategory)
+router.patch("/:id/image", isAuthenticated, requireRole("admin", "super_admin"), upload.single("image"), categoriesController.updateCategoryImage)
+router.delete("/:id", isAuthenticated, requireRole("admin", "super_admin"), categoriesController.deleteCategory)
 
 export default router

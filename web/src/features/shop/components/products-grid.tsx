@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import ProductCard from "@/features/products/components/product-card"
 import ProductCardSkeleton from "@/shared/components/product/product-card-skeleton"
 import { useShopProducts } from "@/features/shop/hooks/use-shop-products"
+import type { ShopViewMode } from "./filter-bar"
 
 /** Builds a compact page list, e.g. [1, '...', 4, 5, 6, '...', 12]. */
 function buildPages(current: number, total: number): (number | "...")[] {
@@ -23,7 +24,13 @@ function buildPages(current: number, total: number): (number | "...")[] {
   return result
 }
 
-const ProductsGrid = () => {
+const GRID_CLASS: Record<ShopViewMode, string> = {
+  grid: "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6",
+  "grid-sm": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6",
+  list: "grid grid-cols-1 md:grid-cols-2 gap-5",
+}
+
+const ProductsGrid = ({ viewMode = "grid" }: { viewMode?: ShopViewMode }) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -39,7 +46,7 @@ const ProductsGrid = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+      <div className={GRID_CLASS[viewMode]}>
         {Array.from({ length: 12 }).map((_, idx) => (
           <ProductCardSkeleton key={idx} />
         ))}
@@ -75,7 +82,7 @@ const ProductsGrid = () => {
   return (
     <div>
       {/* Products Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+      <div className={GRID_CLASS[viewMode]}>
         {pageItems.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

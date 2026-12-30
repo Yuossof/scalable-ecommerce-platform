@@ -13,11 +13,11 @@ const storageService = new S3StorageService()
 const productsService = new ProductsService(productsRepo, storageService)
 const productsController = new ProductsController(productsService)
 
-// Create product
+// Admin product & SKU management
 router.post(
     "/",
     isAuthenticated,
-    requireRole("user"),
+    requireRole("admin", "super_admin"),
     upload.fields([
         { name: "images", maxCount: 15 },
         { name: "cover", maxCount: 1 },
@@ -25,11 +25,40 @@ router.post(
     productsController.createProduct
 )
 
-// Create sku
+router.put(
+    "/:productId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    upload.fields([
+        { name: "images", maxCount: 15 },
+        { name: "cover", maxCount: 1 },
+    ]),
+    productsController.updateProduct
+)
+
+router.patch(
+    "/:productId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    upload.fields([
+        { name: "images", maxCount: 15 },
+        { name: "cover", maxCount: 1 },
+    ]),
+    productsController.updateProduct
+)
+
+router.delete(
+    "/:productId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    productsController.deleteProduct
+)
+
+// Create & manage SKUs
 router.post(
     "/skus",
     isAuthenticated,
-    requireRole("user"),
+    requireRole("admin", "super_admin"),
     upload.fields([
         { name: "images", maxCount: 15 },
         { name: "cover", maxCount: 1 },
@@ -37,11 +66,40 @@ router.post(
     productsController.createSku
 )
 
-router.post("/product-attributes", isAuthenticated, requireRole("user"), productsController.createProductAttribute)
+router.put(
+    "/skus/:skuId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    upload.fields([
+        { name: "images", maxCount: 15 },
+        { name: "cover", maxCount: 1 },
+    ]),
+    productsController.updateSku
+)
+
+router.patch(
+    "/skus/:skuId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    upload.fields([
+        { name: "images", maxCount: 15 },
+        { name: "cover", maxCount: 1 },
+    ]),
+    productsController.updateSku
+)
+
+router.delete(
+    "/skus/:skuId",
+    isAuthenticated,
+    requireRole("admin", "super_admin"),
+    productsController.deleteSku
+)
+
+router.post("/product-attributes", isAuthenticated, requireRole("admin", "super_admin"), productsController.createProductAttribute)
 
 // Merchandising controls for the homepage sections.
-router.patch("/skus/:skuId/compare-price", isAuthenticated, requireRole("user"), productsController.setCompareAtPrice)
-router.patch("/:productId/featured", isAuthenticated, requireRole("user"), productsController.setFeatured)
+router.patch("/skus/:skuId/compare-price", isAuthenticated, requireRole("admin", "super_admin"), productsController.setCompareAtPrice)
+router.patch("/:productId/featured", isAuthenticated, requireRole("admin", "super_admin"), productsController.setFeatured)
 
 router.get("/products-skus", productsController.getProductsWithSkus)
 router.get("/collections", productsController.getCollections)

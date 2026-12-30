@@ -76,7 +76,7 @@ const CartPage = () => {
             <CartItems items={items} isLoading={isCartLoading} />
 
             {/* Features */}
-            <div className="mt-8 grid grid-cols-3 gap-4">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white rounded-xl p-4 border border-gray-200 flex items-center gap-3">
                 <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
                   <Truck className="w-5 h-5 text-emerald-600" />
