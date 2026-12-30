@@ -41,7 +41,7 @@ jobs:
       - name: Build and Deploy
         run: |
           docker compose \
-            --env-file /home/azureuser/secrets/scalable-ecommerce-platform/web.env \
+            --env-file /home/ubuntu/secrets/scalable-ecommerce-platform/web.env \
             up -d --build --force-recreate web
 
       - name: Check containers
