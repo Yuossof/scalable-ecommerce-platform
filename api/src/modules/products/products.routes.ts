@@ -16,8 +16,8 @@ const productsController = new ProductsController(productsService)
 // Admin product & SKU management
 router.post(
     "/",
-    isAuthenticated,
-    requireRole("admin", "super_admin"),
+    // isAuthenticated,
+    // requireRole("admin", "super_admin"),
     upload.fields([
         { name: "images", maxCount: 15 },
         { name: "cover", maxCount: 1 },
@@ -57,8 +57,8 @@ router.delete(
 // Create & manage SKUs
 router.post(
     "/skus",
-    isAuthenticated,
-    requireRole("admin", "super_admin"),
+    // isAuthenticated,
+    // requireRole("admin", "super_admin"),
     upload.fields([
         { name: "images", maxCount: 15 },
         { name: "cover", maxCount: 1 },
