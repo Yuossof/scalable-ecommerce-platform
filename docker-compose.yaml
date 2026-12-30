@@ -1,20 +1,20 @@
 services:
-  postgres:
-    image: postgres:18-alpine
-    container_name: ecommerce-postgres
-    restart: unless-stopped
-    env_file:
-      - /home/ubuntu/secrets/scalable-ecommerce-platform/postgres.env
+  # postgres:
+  #   image: postgres:18-alpine
+  #   container_name: ecommerce-postgres
+  #   restart: unless-stopped
+  #   env_file:
+  #     - /home/ubuntu/secrets/scalable-ecommerce-platform/postgres.env
 
-    # ports:
-    #   - "${POSTGRES_HOST_PORT:-5433}:5432"
-    volumes:
-      - pgdata_v18:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+  #   # ports:
+  #   #   - "${POSTGRES_HOST_PORT:-5433}:5432"
+  #   volumes:
+  #     - pgdata_v18:/var/lib/postgresql
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
 
   redis:
     image: redis:7-alpine
@@ -63,11 +63,6 @@ services:
     restart: unless-stopped
     env_file:
       - /home/ubuntu/secrets/scalable-ecommerce-platform/notification.env
-    environment:
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
 
   payment:
     build:
@@ -77,79 +72,22 @@ services:
     restart: unless-stopped
     env_file:
       - /home/ubuntu/secrets/scalable-ecommerce-platform/api.env
-    environment:
-      # The secrets file may contain a host-local DATABASE_URL; build the DSN
-      # from the DB_* variables so it resolves to the Compose network instead.
-      DATABASE_URL: ""
-      DB_HOST: postgres
-      DB_PORT: 5432
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
 
   api:
     build:
       context: ./api
       dockerfile: Dockerfile
-
     container_name: ecommerce-api
     restart: unless-stopped
     env_file:
       - /home/ubuntu/secrets/scalable-ecommerce-platform/api.env
-    environment:
-      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
-
-    # environment:
-    #   NODE_ENV: ${NODE_ENV:-production}
-    #   PORT: 8090
-    #   DB_HOST: postgres
-    #   DB_PORT: 5432
-    #   DB_NAME: ${DB_NAME:-ecommercedb_v2}
-    #   DB_USER: ${DB_USER:-postgres}
-    #   DB_PASSWORD: ${DB_PASSWORD:-change-me}
-    #   JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
-    #   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
-    #   REFRESH_TOKEN_EXPIRES_IN: ${REFRESH_TOKEN_EXPIRES_IN:-7d}
-    #   ACCESS_TOKEN_EXPIRES_IN: ${ACCESS_TOKEN_EXPIRES_IN:-30m}
-    #   S3_ENDPOINT: ${S3_ENDPOINT:-}
-    #   R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
-    #   R2_BUCKET_NAME: ${R2_BUCKET_NAME:-}
-    #   R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
-    #   R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
-    #   REDIS_URL: redis://redis:6379
-    #   RESEND_API_KEY: ${RESEND_API_KEY:-}
-    #   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
-    #   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-    #   FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
-    #   RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672
-
     ports:
       - "${API_HOST_PORT:-8090}:8090"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
       notification:
         condition: service_started
       payment:
         condition: service_started
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://localhost:8090/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
   web:
     build:
@@ -168,10 +106,10 @@ services:
     ports:
       - "3090:3000"
 
-volumes:
-  pgdata_v18:
-  redisdata:
-  rabbitmqdata:
+# volumes:
+#   pgdata_v18:
+#   redisdata:
+#   rabbitmqdata:
 
 
 
