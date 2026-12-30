@@ -6,13 +6,17 @@ import axios, {
 import { mutate } from "swr";
 import { API_ENDPOINTS } from "./api/endpoints";
 
+const apiOrigin = process.env.NEXT_PUBLIC_API_URL
+  // ?.replace(/\/+$/, "")
+  // .replace(/(?:\/api)+$/i, "");
+
 /**
  * Shared axios instance. Authentication relies entirely on the HTTP-only
  * `accessToken` / `refreshToken` cookies set by the backend, so every request
  * is sent with `withCredentials` and no token is ever read or stored in JS.
  */
 export const axiosInstanace = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_API_URL}/api`,
+  baseURL: `${apiOrigin}/api`,
   withCredentials: true,
 });
 
