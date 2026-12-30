@@ -3,7 +3,7 @@ import multer from "multer"
 export const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 10 * 1024 * 1024,
+        fileSize: 40 * 1024 * 1024,
         files: 16
     },
     fileFilter: (_req, file, callback) => {
