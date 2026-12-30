@@ -5,7 +5,7 @@ import { API_ENDPOINTS } from '@/shared/lib/api/endpoints';
 import type { RawProduct } from '@/shared/types/api';
 
 // ISR Configuration
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 60; // Revalidate every hour
 
 interface ProductPageProps {
   params: Promise<{
