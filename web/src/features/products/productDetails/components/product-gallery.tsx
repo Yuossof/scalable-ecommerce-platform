@@ -14,9 +14,15 @@ export default function ProductGallery({ images, productName }: { images: string
     );
   }
 
+  const hasThumbnails = images.length > 1;
+
   return (
-    <div className="grid gap-3 sm:grid-cols-[76px_minmax(0,1fr)] sm:gap-4">
-      {images.length > 1 && (
+    <div
+      className={`grid gap-3 ${
+        hasThumbnails ? 'sm:grid-cols-[76px_minmax(0,1fr)] sm:gap-4' : ''
+      }`}
+    >
+      {hasThumbnails && (
         <div className="order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-visible" aria-label="Product images">
           {images.map((image, index) => (
             <button
