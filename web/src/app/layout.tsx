@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import MainLayout from "@/shared/components/layout/header/main-layout";
-import { ToastContainer } from "@/shared/components/toast/toast-container";
+// import { ToastContainer } from "@/shared/components/toast/toast-container";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function RootLayout({
           </MainLayout>
         </Providers>
 
-        <ToastContainer />
+        {/* <ToastContainer /> */}
       </body>
     </html>
   );
