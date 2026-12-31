@@ -25,6 +25,10 @@ const ProductSection = ({
   href = "/shop",
   emptyMessage = "Nothing here yet. Check back soon.",
 }: ProductSectionProps) => {
+  if (!isLoading && !isError && products.length === 0) {
+    return null
+  }
+
   return (
     <section className="container-page mt-14 lg:mt-16">
       <div className="flex items-end justify-between gap-4">
