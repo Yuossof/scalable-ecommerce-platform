@@ -67,11 +67,9 @@ export const storeConfig = {
   // 🔗 NAV LINKS 
   // ============================================
   navLinks: [
-    { name: 'Shop', href: '/shop' },
-    { name: 'New Arrivals', href: '/shop?sort=newest' },
-    { name: 'Best Sellers', href: '/shop' },
-    { name: 'Deals', href: '/shop?sort=price-asc', highlight: true },
-    { name: 'Favorites', href: '/favorites' },
+    { name: 'Shop all', href: '/shop' },
+    { name: 'New arrivals', href: '/shop?sort=newest' },
+    { name: 'Special offers', href: '/shop?sort=price-asc', highlight: true },
   ],
 
   // ============================================

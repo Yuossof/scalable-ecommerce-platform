@@ -1,7 +1,7 @@
 // features/checkout/components/shipping-form.tsx
 "use client"
 import React, { useState } from 'react'
-import { ArrowRight, MapPin, Loader2 } from 'lucide-react'
+import { ArrowRight, Loader2 } from 'lucide-react'
 import type { Address, AddressInput } from '@/shared/types/api'
 import SavedAddressesList from './saved-addresses-list'
 import NewAddressForm from './new-address-form'
@@ -11,6 +11,7 @@ import {
 } from '@/shared/services/addresses.service'
 import { ApiError } from '@/shared/lib/errors/apiError'
 import { useToast } from '@/shared/hooks/use-toast'
+import { Button } from '@/shared/ui/button'
 
 export function toAddressInput(address: Address): AddressInput {
   return {
@@ -140,27 +141,25 @@ const ShippingForm = ({
 
   if (addressesLoading) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 lg:p-8 flex items-center justify-center h-64">
-        <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-card">
+        <Loader2 aria-label="Loading addresses" className="size-6 animate-spin text-muted-foreground" />
       </div>
     )
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 lg:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
-          <MapPin className="w-5 h-5 text-slate-600" />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Shipping Address</h2>
-          <p className="text-sm text-gray-500">Where should we deliver your order?</p>
-        </div>
-      </div>
+    <section
+      aria-labelledby="shipping-heading"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6 lg:p-8"
+    >
+      <h2 id="shipping-heading" className="text-lg font-semibold tracking-tight">
+        Shipping address
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Where should we deliver your order?
+      </p>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Saved Addresses Section */}
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         {addresses.length > 0 && (
           <SavedAddressesList
             addresses={addresses}
@@ -172,32 +171,33 @@ const ShippingForm = ({
           />
         )}
 
-        {/* New Address Form */}
         {showNewAddressForm && (
-          <NewAddressForm
-            formData={formData}
-            errors={errors}
-            onFormChange={handleChange}
-          />
+          <div className={addresses.length > 0 ? 'rounded-xl border border-border p-4 sm:p-5' : ''}>
+            <NewAddressForm
+              formData={formData}
+              errors={errors}
+              onFormChange={handleChange}
+            />
+          </div>
         )}
 
-        {/* Submit */}
-        <button
+        <Button
           type="submit"
+          size="lg"
           disabled={submitting || (!showNewAddressForm && !selectedAddressId)}
-          className="w-full h-12 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl flex items-center justify-center gap-2 transition-colors mt-6 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-6 w-full"
         >
           {submitting ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 aria-hidden="true" className="animate-spin" />
           ) : (
             <>
-              Continue to Review
-              <ArrowRight className="w-5 h-5" />
+              Continue to review
+              <ArrowRight aria-hidden="true" />
             </>
           )}
-        </button>
+        </Button>
       </form>
-    </div>
+    </section>
   )
 }
 

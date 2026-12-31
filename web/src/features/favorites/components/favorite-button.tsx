@@ -5,7 +5,13 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/shared/hooks/use-toast";
 import { ApiError } from "@/shared/lib/errors/apiError";
+import { cn } from "@/shared/lib/utils";
 import { useFavorites } from "../hooks/use-favorites";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/tooltip";
 
 interface FavoriteButtonProps {
   productId: string;
@@ -49,30 +55,48 @@ export default function FavoriteButton({
     }
   };
 
-  return (
+  const label = favorite ? "Remove from favorites" : "Add to favorites";
+
+  const button = (
     <button
       type="button"
       onClick={handleClick}
       disabled={pending}
-      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+      aria-label={label}
       aria-pressed={favorite}
-      title={favorite ? "Remove from favorites" : "Add to favorites"}
-      className={`inline-flex items-center justify-center gap-2 rounded-full transition-colors disabled:opacity-60 ${
+      title={compact ? undefined : label}
+      className={cn(
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-background/90 text-muted-foreground backdrop-blur transition-colors hover:border-foreground/25 hover:text-foreground disabled:opacity-60",
         compact
-          ? "w-9 h-9 bg-bg-primary/90 border border-border-primary hover:border-accent"
-          : "px-4 py-2.5 border border-border-primary hover:border-accent text-sm font-medium"
-      } ${className}`}
+          ? "size-10 sm:size-9"
+          : "h-10 px-3.5 text-sm font-medium text-foreground",
+        favorite && "text-accent-strong",
+        className
+      )}
     >
       {pending ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
       ) : (
         <Heart
-          className={`w-5 h-5 transition-colors ${
-            favorite ? "fill-red-500 text-red-500" : "text-text-secondary"
-          }`}
+          aria-hidden="true"
+          className={cn(
+            "size-4 transition-colors",
+            favorite && "fill-accent text-accent-strong"
+          )}
         />
       )}
       {!compact && <span>{favorite ? "Saved" : "Save"}</span>}
     </button>
+  );
+
+  if (!compact) return button;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   );
 }

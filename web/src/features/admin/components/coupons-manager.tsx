@@ -220,7 +220,7 @@ export default function CouponsManager() {
                             size="icon-sm"
                             onClick={() => void handleDelete(coupon.id)}
                             aria-label={`Delete ${coupon.code}`}
-                            className="text-red-400 hover:text-red-300"
+                            className="text-destructive hover:text-destructive/80"
                           >
                             <Trash2 className="size-4" />
                           </Button>

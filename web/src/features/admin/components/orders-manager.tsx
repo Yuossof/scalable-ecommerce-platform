@@ -305,7 +305,7 @@ export default function OrdersManager() {
                   <span className="tabular-nums">${selectedOrder.subtotal.toFixed(2)}</span>
                 </div>
                 {selectedOrder.discount > 0 && (
-                  <div className="flex justify-between text-emerald-400">
+                  <div className="flex justify-between text-success">
                     <span>
                       Discount{selectedOrder.coupon_code ? ` (${selectedOrder.coupon_code})` : ""}
                     </span>

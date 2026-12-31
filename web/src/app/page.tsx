@@ -1,6 +1,8 @@
 "use client";
 
+import Categories from '@/features/home/components/categories/Categories'
 import FeaturedProducts from '@/features/home/components/featured-products/FeaturedProducts'
+import FeaturesStrip from '@/features/home/components/features-strip'
 import Hero from '@/features/home/components/hero/Hero'
 import ProductSection from '@/features/home/components/product-section'
 import { useCollections } from '@/shared/hooks/use-collections'
@@ -9,9 +11,11 @@ const Home = () => {
   const { collections, isLoading, isError } = useCollections()
 
   return (
-    <div className="pb-16">
+    <div className="pb-20">
       <Hero />
+      <Categories />
       <FeaturedProducts />
+      <FeaturesStrip />
 
       <ProductSection
         title="New Arrivals"

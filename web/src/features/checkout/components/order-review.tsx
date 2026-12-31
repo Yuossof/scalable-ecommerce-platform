@@ -1,8 +1,9 @@
 // features/checkout/components/order-review.tsx
 "use client"
 import React, { useState } from 'react'
-import { Check, Edit2, Loader2 } from 'lucide-react'
+import { ArrowRight, Check, CreditCard, Loader2, Pencil } from 'lucide-react'
 import type { Address } from '@/shared/types/api'
+import { Button } from '@/shared/ui/button'
 
 interface OrderReviewProps {
   address: Address | null
@@ -25,94 +26,101 @@ const OrderReview = ({
   const areaLabel = address?.area ? `${address.area}, ` : ''
 
   return (
-    <div className="space-y-6">
-      {/* Shipping Info */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
-              <Check className="w-4 h-4 text-emerald-600" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Shipping Address</h3>
-          </div>
-          <button
-            onClick={onEditShipping}
-            className="flex items-center gap-1 text-sm text-slate-600 hover:text-slate-800"
-          >
-            <Edit2 className="w-4 h-4" />
+    <div className="space-y-4">
+      <section
+        aria-labelledby="review-shipping-heading"
+        className="rounded-xl border border-border bg-card p-5"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="review-shipping-heading" className="flex items-center gap-2 text-sm font-semibold">
+            <span className="grid size-5 place-items-center rounded-full bg-success-soft text-success">
+              <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+            </span>
+            Shipping address
+          </h2>
+          <Button type="button" variant="ghost" size="sm" onClick={onEditShipping}>
+            <Pencil aria-hidden="true" />
             Edit
-          </button>
+          </Button>
         </div>
 
-        <div className="pl-11">
-          <p className="font-medium text-gray-900">
-            {address?.full_name ?? '—'}
-          </p>
-          <p className="text-gray-600 mt-1">
-            {address?.street}{buildingLabel}
+        <address className="mt-4 space-y-0.5 pl-7 text-sm not-italic leading-relaxed text-muted-foreground">
+          <p className="font-medium text-foreground">{address?.full_name ?? '—'}</p>
+          <p>
+            {address?.street}
+            {buildingLabel}
             {address?.apartment ? `, ${address.apartment}` : ''}
           </p>
-          <p className="text-gray-600">{areaLabel}{address?.city ?? ''}</p>
-          <p className="text-gray-600">{address?.phone ?? ''}</p>
-        </div>
-      </div>
+          <p>
+            {areaLabel}
+            {address?.city ?? ''}
+          </p>
+          <p>{address?.phone ?? ''}</p>
+        </address>
+      </section>
 
-      {/* Payment note */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-            <Check className="w-4 h-4 text-slate-600" />
-          </div>
-          <h3 className="font-semibold text-gray-900">Payment Method</h3>
-        </div>
-        <p className="pl-11 text-sm text-gray-500">
-          You&apos;ll securely pay with Stripe on the next step. The total is
-          calculated by our server — we never trust client-side totals.
+      <section
+        aria-labelledby="review-payment-heading"
+        className="rounded-xl border border-border bg-card p-5"
+      >
+        <h2 id="review-payment-heading" className="flex items-center gap-2 text-sm font-semibold">
+          <CreditCard aria-hidden="true" className="size-4 text-muted-foreground" />
+          Payment method
+        </h2>
+        <p className="mt-2 pl-6 text-sm leading-relaxed text-muted-foreground">
+          You&apos;ll pay securely with Stripe on the next step. Your total is calculated
+          by our server when the order is created.
         </p>
-      </div>
+      </section>
 
-      {/* Order creation error */}
       {orderError && (
-        <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-lg">
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/25 bg-danger-soft px-4 py-3 text-sm text-destructive"
+        >
           {orderError}
         </div>
       )}
 
-      {/* Terms */}
-      <label className="flex items-start gap-3 cursor-pointer">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-4">
         <input
           type="checkbox"
           checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="w-5 h-5 mt-0.5 text-slate-600 border-gray-300 rounded focus:ring-slate-500"
+          onChange={(event) => setAgreed(event.target.checked)}
+          className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-input accent-primary"
         />
-        <span className="text-sm text-gray-600">
+        <span className="text-sm leading-relaxed text-muted-foreground">
           I agree to the{' '}
-          <a href="/terms" className="text-slate-800 underline">Terms of Service</a>
-          {' '}and{' '}
-          <a href="/privacy" className="text-slate-800 underline">Privacy Policy</a>
+          <a href="/terms" className="font-medium text-foreground underline underline-offset-4">
+            Terms of Service
+          </a>{' '}
+          and{' '}
+          <a href="/privacy" className="font-medium text-foreground underline underline-offset-4">
+            Privacy Policy
+          </a>
+          .
         </span>
       </label>
 
-      {/* Continue Button */}
-      <button
+      <Button
         type="button"
+        size="lg"
         onClick={onContinueToPayment}
         disabled={!agreed || creatingOrder}
-        className="w-full h-14 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full"
       >
         {creatingOrder ? (
           <>
-            <Loader2 className="w-5 h-5 animate-spin" />
+            <Loader2 aria-hidden="true" className="animate-spin" />
             Creating order…
           </>
         ) : (
           <>
-            Continue to Payment
-            <Check className="w-5 h-5" />
+            Continue to payment
+            <ArrowRight aria-hidden="true" />
           </>
         )}
-      </button>
+      </Button>
     </div>
   )
 }

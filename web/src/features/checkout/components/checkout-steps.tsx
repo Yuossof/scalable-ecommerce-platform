@@ -1,68 +1,70 @@
 // features/checkout/components/checkout-steps.tsx
 import React from 'react'
-import { Check, MapPin, CreditCard, ClipboardList } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { cn } from '@/shared/lib/utils'
 import { CheckoutStep } from './checkout-page'
 
 interface CheckoutStepsProps {
   currentStep: CheckoutStep
 }
 
-const steps = [
-  { id: 'shipping', label: 'Shipping', icon: MapPin },
-  { id: 'review', label: 'Review', icon: ClipboardList },
-  { id: 'payment', label: 'Payment', icon: CreditCard },
+const steps: { id: CheckoutStep; label: string }[] = [
+  { id: 'shipping', label: 'Shipping' },
+  { id: 'review', label: 'Review' },
+  { id: 'payment', label: 'Payment' },
 ]
 
 const CheckoutSteps = ({ currentStep }: CheckoutStepsProps) => {
-  const getCurrentIndex = () => steps.findIndex(s => s.id === currentStep)
+  const currentIndex = steps.findIndex((step) => step.id === currentStep)
 
   return (
-    <div className="flex items-center justify-center">
+    <ol aria-label="Checkout progress" className="flex items-center">
       {steps.map((step, index) => {
-        const isCompleted = index < getCurrentIndex()
-        const isCurrent = step.id === currentStep
-        const Icon = step.icon
+        const isCompleted = index < currentIndex
+        const isCurrent = index === currentIndex
 
         return (
-          <React.Fragment key={step.id}>
-            {/* Step */}
-            <div className="flex items-center gap-3">
-              <div 
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                  isCompleted
-                    ? 'bg-orange-400 text-white'
-                    : isCurrent
-                    ? 'bg-slate-800 text-white'
-                    : 'bg-gray-200 text-gray-500'
-                }`}
-              >
-                {isCompleted ? (
-                  <Check className="w-5 h-5" />
-                ) : (
-                  <Icon className="w-5 h-5" />
-                )}
-              </div>
+          <li key={step.id} className="flex items-center">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span
-                className={`font-medium ${
-                  isCurrent ? 'text-gray-900' : 'text-gray-500'
-                }`}
+                aria-hidden="true"
+                className={cn(
+                  'grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold sm:size-7 sm:text-xs',
+                  isCompleted || isCurrent
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-background text-muted-foreground'
+                )}
+              >
+                {isCompleted ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
+              </span>
+              <span
+                className={cn(
+                  'text-xs sm:text-sm',
+                  isCurrent
+                    ? 'font-semibold text-foreground'
+                    : isCompleted
+                      ? 'text-foreground'
+                      : 'text-muted-foreground'
+                )}
+                aria-current={isCurrent ? 'step' : undefined}
               >
                 {step.label}
               </span>
             </div>
 
-            {/* Connector */}
             {index < steps.length - 1 && (
-              <div
-                className={`w-16 lg:w-24 h-0.5 mx-4 ${
-                  index < getCurrentIndex() ? 'bg-orange-400' : 'bg-gray-200'
-                }`}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mx-1.5 h-px w-3 sm:mx-4 sm:w-12',
+                  index < currentIndex ? 'bg-primary' : 'bg-border'
+                )}
               />
             )}
-          </React.Fragment>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 

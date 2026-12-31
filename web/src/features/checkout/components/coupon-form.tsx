@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { BadgePercent, Loader2, X } from "lucide-react";
 import type { CouponPreview } from "@/shared/types/api";
+import { formatMoney } from "@/shared/lib/format";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
 interface CouponFormProps {
   coupon: CouponPreview | null;
@@ -23,25 +27,25 @@ const CouponForm = ({
 
   if (coupon) {
     return (
-      <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <BadgePercent className="w-4 h-4 text-emerald-600 shrink-0" />
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-success/25 bg-success-soft px-3.5 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BadgePercent aria-hidden="true" className="size-4 shrink-0 text-success" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-emerald-700 truncate">
+            <p className="truncate text-sm font-semibold text-success">
               {coupon.code} applied
             </p>
-            <p className="text-xs text-emerald-600">
-              You save ${coupon.discount.toFixed(2)}
+            <p className="text-xs text-muted-foreground">
+              You save {formatMoney(coupon.discount)}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onRemove}
-          className="p-1.5 text-emerald-700 hover:bg-emerald-100 rounded-lg transition-colors"
+          className="cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
           aria-label="Remove coupon"
         >
-          <X className="w-4 h-4" />
+          <X aria-hidden="true" className="size-4" />
         </button>
       </div>
     );
@@ -55,28 +59,30 @@ const CouponForm = ({
       }}
       className="space-y-2"
     >
-      <label htmlFor="coupon-code" className="block text-sm font-medium text-gray-700">
+      <Label htmlFor="coupon-code" className="text-sm font-medium">
         Have a coupon?
-      </label>
+      </Label>
       <div className="flex gap-2">
-        <input
+        <Input
           id="coupon-code"
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
           placeholder="Enter code"
-          className="min-w-0 flex-1 h-11 px-3 border border-gray-200 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-slate-500"
+          className="flex-1 uppercase placeholder:normal-case"
           disabled={applying}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "coupon-error" : undefined}
         />
-        <button
-          type="submit"
-          disabled={applying}
-          className="px-4 h-11 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-60 flex items-center gap-2"
-        >
-          {applying && <Loader2 className="w-4 h-4 animate-spin" />}
+        <Button type="submit" variant="outline" disabled={applying || !code.trim()}>
+          {applying && <Loader2 aria-hidden="true" className="animate-spin" />}
           Apply
-        </button>
+        </Button>
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && (
+        <p id="coupon-error" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </form>
   );
 };

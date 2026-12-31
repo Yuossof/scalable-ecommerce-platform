@@ -1,70 +1,94 @@
 import React from 'react'
 import Link from 'next/link'
-import { Heart, MapPin, Phone, ShoppingBag } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { storeConfig } from '@/conf/config.store'
+
+const shopLinks = [
+  { label: 'All products', href: '/shop' },
+  { label: 'New arrivals', href: '/shop?sort=newest' },
+  { label: 'Special offers', href: '/shop?sort=price-asc' },
+  { label: 'Favorites', href: '/favorites' },
+]
+
+const accountLinks = [
+  { label: 'Orders', href: '/account/orders' },
+  { label: 'Addresses', href: '/account/addresses' },
+  { label: 'Sign in', href: '/auth/login' },
+  { label: 'Create account', href: '/auth/register' },
+]
 
 const SiteFooter = () => {
   return (
-    <footer className="bg-slate-900 text-slate-300">
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="grid gap-10 md:grid-cols-4">
+    <footer className="border-t border-border bg-secondary/60">
+      <div className="container-page py-12 lg:py-16">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <div className="flex items-center gap-2 text-white">
-              <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5" />
-              </div>
-              <span className="font-bold text-lg">{storeConfig.name}</span>
-            </div>
-            <p className="mt-4 text-sm text-slate-400">
-              {storeConfig.tagline}. Discover the latest tech with secure checkout and fast delivery.
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="grid size-8 place-items-center rounded-lg bg-accent font-display text-sm font-bold text-accent-foreground">
+                T
+              </span>
+              <span className="font-display text-lg font-bold tracking-tight text-foreground">
+                {storeConfig.name}
+              </span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {storeConfig.tagline} — curated devices, audio and gear, backed by secure
+              checkout and fast delivery.
             </p>
-            <div className="mt-5 space-y-2 text-sm">
-              <p className="flex items-center gap-2">
-                <Phone className="w-4 h-4" /> 1-800-TECHZONE
-              </p>
-              <p className="flex items-center gap-2">
-                <MapPin className="w-4 h-4" /> Find a Store
-              </p>
-            </div>
           </div>
 
           <div>
-            <h3 className="text-white font-semibold mb-4">Shop</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link className="hover:text-white transition-colors" href="/shop">All Products</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/shop?sort=newest">New Arrivals</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/shop?sort=price-asc">Special Offers</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/favorites">Favorites</Link></li>
+            <h3 className="eyebrow text-foreground">Shop</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {shopLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="text-white font-semibold mb-4">My Account</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link className="hover:text-white transition-colors" href="/account/orders">My Orders</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/account/addresses">Addresses</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/auth/login">Sign In</Link></li>
-              <li><Link className="hover:text-white transition-colors" href="/auth/register">Create Account</Link></li>
+            <h3 className="eyebrow text-foreground">Account</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {accountLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="text-white font-semibold mb-4">Why Shop With Us</h3>
-            <ul className="space-y-3 text-sm">
+            <h3 className="eyebrow text-foreground">Why shop with us</h3>
+            <ul className="mt-4 grid gap-3">
               {storeConfig.features.map((feature) => (
                 <li key={feature.title}>
-                  <p className="text-white font-medium">{feature.title}</p>
-                  <p className="text-slate-400 text-xs">{feature.desc}</p>
+                  <p className="text-sm font-medium text-foreground">{feature.title}</p>
+                  <p className="text-xs text-muted-foreground">{feature.desc}</p>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} {storeConfig.name}. All rights reserved.</p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} {storeConfig.name}. All rights reserved.
+          </p>
           <p className="flex items-center gap-1.5">
-            Made with <Heart className="w-3.5 h-3.5 text-accent" /> for tech lovers
+            <Lock aria-hidden="true" className="size-3.5" />
+            Secure checkout powered by Stripe
           </p>
         </div>
       </div>

@@ -1,39 +1,76 @@
-// features/shop/components/shop-content.tsx
-"use client"
-import React, { useState } from 'react'
-import Link from 'next/link'
-import FilterBar, { type ShopViewMode } from './filter-bar'
-import ProductsGrid from './products-grid'
-import SidebarWrapper from './sidebar/sidebar-wrapper'
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import FilterBar, { type ShopViewMode } from "./filter-bar";
+import ProductsGrid from "./products-grid";
+import SidebarWrapper from "./sidebar/sidebar-wrapper";
+import { useShopProducts } from "@/features/shop/hooks/use-shop-products";
+import { useShopQuery } from "./use-shop-query";
 
 const ShopContent = () => {
-  const [viewMode, setViewMode] = useState<ShopViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ShopViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { category, query, total, isLoading } = useShopProducts();
+  const { clearFilters } = useShopQuery();
+
+  const heading = category?.name ?? (query ? `Results for “${query}”` : "All products");
+  const filtered = Boolean(category || query);
+  const subtitle = isLoading
+    ? "Loading products…"
+    : filtered
+      ? `${total} ${total === 1 ? "product matches" : "products match"} your filters`
+      : `${total} ${total === 1 ? "product" : "products"} available`;
 
   return (
-    <section className="bg-white">
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm mb-6">
-          <Link href="/" className="text-gray-500 hover:text-gray-900 transition-colors">
-            Home
-          </Link>
-          <span className="text-gray-300">/</span>
-          <span className="text-gray-900 font-medium">Shop</span>
-        </nav>
+    <div className="bg-background">
+      <div className="border-b border-border bg-secondary/50">
+        <div className="container-page py-6 lg:py-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Link href="/" className="transition-colors hover:text-foreground">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            {category || query ? (
+              <>
+                <Link href="/shop" className="transition-colors hover:text-foreground">
+                  Shop
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="truncate text-foreground">{category?.name ?? "Search"}</span>
+              </>
+            ) : (
+              <span className="text-foreground">Shop</span>
+            )}
+          </nav>
 
-        <div className="flex gap-8">
-          {/* Sidebar */}
-          <SidebarWrapper />
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+            {heading}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+      </div>
 
-          {/* Main Content */}
-          <div className="flex-1 min-w-0">
-            <FilterBar viewMode={viewMode} onViewModeChange={setViewMode} />
-            <ProductsGrid viewMode={viewMode} />
+      <div className="container-page py-6 lg:py-8">
+        <div className="flex items-start gap-8 xl:gap-10">
+          <SidebarWrapper
+            mobileOpen={filtersOpen}
+            onMobileOpenChange={setFiltersOpen}
+          />
+
+          <div className="min-w-0 flex-1">
+            <FilterBar
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              onOpenFilters={() => setFiltersOpen(true)}
+              onClearFilters={clearFilters}
+            />
+            <ProductsGrid viewMode={viewMode} onClearFilters={clearFilters} />
           </div>
         </div>
       </div>
-    </section>
-  )
-}
+    </div>
+  );
+};
 
-export default ShopContent
+export default ShopContent;

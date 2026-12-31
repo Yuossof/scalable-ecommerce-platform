@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ShoppingCart, Check, Minus, Plus, X } from 'lucide-react';
+import Link from 'next/link';
+import { ShoppingBag, Check, Minus, Plus, X } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import Spinner from '@/shared/components/customs/spinner';
 import { useToast } from '@/shared/hooks/use-toast';
@@ -9,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { ApiError } from '@/shared/lib/errors/apiError';
 import type { AppDispatch, RootState } from '@/store';
 import {
-  addCartItem,  
+  addCartItem,
   removeCartItem,
   selectCartItemBySku,
   setCartItemQuantity,
@@ -94,66 +95,71 @@ export default function ProductActions({
     }
   };
 
-  return (
-    <div className="space-y-3">
-      {!matchedItem && (
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={isLoading || outOfStock}
-          className="w-full group relative py-4 px-6 border border-primary bg-primary text-text-inverted uppercase text-sm font-semibold tracking-[.12em] transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <div className="flex items-center justify-center gap-2 relative z-10">
-            {isLoading ? (
-              <Spinner size={18} className="text-text-inverted" />
-            ) : (
-              <>
-                <ShoppingCart className="w-5 h-5 transition-transform" />
-                <span>{outOfStock ? 'Out of stock' : 'Add to cart'}</span>
-              </>
-            )}
-          </div>
-        </button>
-      )}
-
-      {matchedItem && (
-        <div className="flex items-center justify-between gap-3 w-full rounded-xl border border-border-primary/40 bg-bg-secondary/50 px-4 py-3">
-          <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Check className="w-4 h-4 text-primary" />
-            In cart
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => (quantity === 1 ? remove() : changeQuantity(-1))}
-              disabled={isBusy}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-bg-primary border border-border-primary/40 text-text-primary hover:text-red-500 transition-colors disabled:opacity-50"
-            >
-              {quantity === 1 ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Minus className="w-4 h-4" />
-              )}
-            </button>
-            <span className="w-8 text-center text-sm font-bold tabular-nums text-text-primary">
-              {isBusy ? <Spinner size={14} /> : quantity}
-            </span>
-            <button
-              onClick={() => changeQuantity(1)}
-              disabled={isBusy || quantity >= maxQuantity}
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-primary text-text-inverted hover:opacity-90 transition-colors disabled:opacity-50"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      <a
-        href="#product-details"
-        className="flex w-full items-center justify-center border border-border-primary px-6 py-3.5 text-xs font-semibold uppercase tracking-[.12em] text-text-primary transition-colors hover:border-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+  if (!matchedItem) {
+    return (
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        disabled={isLoading || outOfStock}
+        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
       >
-        View product details
-      </a>
+        {isLoading ? (
+          <Spinner size={18} className="text-primary-foreground" />
+        ) : (
+          <>
+            <ShoppingBag aria-hidden="true" className="size-4" />
+            <span>{outOfStock ? 'Out of stock' : 'Add to cart'}</span>
+          </>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary/60 p-3 pl-4">
+      <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <span className="grid size-5 place-items-center rounded-full bg-success-soft text-success">
+          <Check aria-hidden="true" className="size-3" strokeWidth={3} />
+        </span>
+        In your cart
+      </span>
+
+      <div className="flex items-center gap-4">
+        <div className="flex items-center rounded-lg border border-border bg-background p-0.5">
+          <button
+            type="button"
+            onClick={() => (quantity === 1 ? remove() : changeQuantity(-1))}
+            disabled={isBusy}
+            aria-label={quantity === 1 ? 'Remove from cart' : 'Decrease quantity'}
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+          >
+            {quantity === 1 ? (
+              <X aria-hidden="true" className="size-4" />
+            ) : (
+              <Minus aria-hidden="true" className="size-4" />
+            )}
+          </button>
+          <span className="w-9 text-center text-sm font-semibold tabular-nums text-foreground">
+            {isBusy ? <Spinner size={14} /> : quantity}
+          </span>
+          <button
+            type="button"
+            onClick={() => changeQuantity(1)}
+            disabled={isBusy || quantity >= maxQuantity}
+            aria-label="Increase quantity"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          >
+            <Plus aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+
+        <Link
+          href="/cart"
+          className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          View cart
+        </Link>
+      </div>
     </div>
   );
 }

@@ -344,7 +344,7 @@ export default function UsersManager() {
                           {u.is_verified && (
                             <span
                               title="Email verified"
-                              className="inline-flex items-center text-emerald-400"
+                              className="inline-flex items-center text-success"
                             >
                               <CheckCircle2 className="size-3.5" />
                             </span>
@@ -375,7 +375,7 @@ export default function UsersManager() {
                             disabled={isSelf || lockedSuperAdmin}
                             onClick={() => setDeletingUser(u)}
                             aria-label={`Delete ${u.name}`}
-                            className="text-red-400 hover:text-red-300"
+                            className="text-destructive hover:text-destructive/80"
                           >
                             <Trash2 className="size-4" />
                           </Button>

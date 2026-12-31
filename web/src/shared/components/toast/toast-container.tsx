@@ -10,7 +10,11 @@ const ToastContainer = () => {
   if (!toasts.length) return null
 
   return (
-    <div className="fixed top-6 right-6 z-9999 flex flex-col gap-2">
+    <div
+      aria-live="polite"
+      aria-atomic="false"
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-6 sm:bottom-auto sm:top-6"
+    >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
       ))}

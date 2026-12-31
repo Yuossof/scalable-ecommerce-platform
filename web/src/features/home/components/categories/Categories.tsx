@@ -1,89 +1,107 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 "use client"
-import React, { useEffect } from 'react'
 
-import LinkButton from '@/shared/components/link-button-client-cmp'
-import { CategoryImage } from '@/shared/components/category-image'
-import { useDispatch, useSelector } from 'react-redux'
-import { fetchCategories } from '@/store/slices/shop-category-slice'
-import { AppDispatch, RootState } from '@/store'
-import { useToast } from '@/shared/hooks/use-toast'
+import React, { useEffect } from "react"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import { useDispatch, useSelector } from "react-redux"
+import type { AppDispatch, RootState } from "@/store"
+import { CategoryImage } from "@/shared/components/category-image"
+import { fetchCategories } from "@/store/slices/shop-category-slice"
 
 const Categories = () => {
-    const toast = useToast()
-    const dispatch = useDispatch<AppDispatch>()
-    const { items, loading, error, hasFetched } = useSelector(
-        (state: RootState) => state.categories
-    )
+  const dispatch = useDispatch<AppDispatch>()
+  const { items, loading, error, hasFetched } = useSelector(
+    (state: RootState) => state.categories
+  )
 
-    useEffect(() => {
-        if (!hasFetched && !loading) {
-            dispatch(fetchCategories())
-        }
-    }, [dispatch, hasFetched, loading])
+  useEffect(() => {
+    if (!hasFetched && !loading) {
+      dispatch(fetchCategories())
+    }
+  }, [dispatch, hasFetched, loading])
 
-
-    useEffect(() => {
-        if (error) {
-            toast.error(error)
-        }
-    }, [error])
-
-    return (
-        <div className="mt-6 bg-white rounded-2xl p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Shop by Category</h3>
-                <LinkButton href="/shop" className="text-sm text-primary font-medium hover:underline">
-                    View All
-                </LinkButton>
-            </div>
-            {loading ? (
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
-                    {Array.from(Array(8)).map((_, i) => (
-                        <div
-                            key={i}
-                            className="flex flex-col items-center gap-2 p-3 rounded-xl"
-                        >
-                            <div className='bg-slate-200 rounded-lg w-full py-11'></div>
-                            <span className="bg-slate-200 rounded-lg py-2 w-full">
-
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
-
-                    {items.map((cat) => (
-                        <LinkButton
-                            key={cat.id}
-                            href={`/shop?category=${cat.slug}`}
-                            className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-gray-50 transition-colors group"
-                        >
-                            <CategoryImage
-                                name={cat.name}
-                                image={cat.image}
-                                sizes="(max-width: 640px) 80px, 96px"
-                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-slate-100 group-hover:scale-105 transition-transform"
-                                fallbackClassName="text-slate-800 text-2xl font-black uppercase"
-                            />
-
-                            <span className="text-xs sm:text-sm font-medium text-gray-600 text-center">
-                                {cat.name}
-                            </span>
-                        </LinkButton>
-                    ))}
-
-                    {items.length === 0 && (
-                        <p className="col-span-full text-sm text-gray-500">
-                            No categories available yet.
-                        </p>
-                    )}
-                </div>
-            )}
-
+  return (
+    <section
+      aria-labelledby="home-categories-heading"
+      className="container-page pt-10 lg:pt-12"
+    >
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2
+            id="home-categories-heading"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            Shop by category
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Find the right gear for every setup.
+          </p>
         </div>
-    )
+        <Link
+          href="/shop"
+          className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-accent-strong"
+        >
+          All products
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 transition-transform group-hover:translate-x-0.5"
+          />
+        </Link>
+      </div>
+
+      {loading && (
+        <div className="mt-5 flex gap-3 overflow-hidden sm:grid sm:grid-cols-4 lg:grid-cols-8">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex w-20 shrink-0 flex-col items-center gap-2 sm:w-auto"
+            >
+              <div className="size-20 animate-pulse rounded-xl bg-secondary sm:size-full sm:aspect-square" />
+              <div className="h-3 w-14 animate-pulse rounded bg-secondary" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loading && error && (
+        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border px-4 py-5 text-sm">
+          <p className="text-muted-foreground">Categories could not be loaded.</p>
+          <button
+            type="button"
+            onClick={() => void dispatch(fetchCategories())}
+            className="cursor-pointer font-medium text-foreground underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && items.length > 0 && (
+        <ul className="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-8">
+          {items.map((cat) => (
+            <li key={cat.id} className="w-20 shrink-0 sm:w-auto">
+              <Link
+                href={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                className="group flex flex-col items-center gap-2.5 text-center"
+              >
+                <CategoryImage
+                  name={cat.name}
+                  image={cat.image}
+                  sizes="(max-width: 640px) 80px, 160px"
+                  className="aspect-square w-full rounded-xl border border-border bg-secondary transition-colors group-hover:border-foreground/25"
+                  imageClassName="object-cover"
+                  fallbackClassName="font-display text-xl font-semibold uppercase text-muted-foreground"
+                />
+                <span className="line-clamp-2 text-xs font-medium text-foreground sm:text-sm">
+                  {cat.name}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 }
 
 export default Categories

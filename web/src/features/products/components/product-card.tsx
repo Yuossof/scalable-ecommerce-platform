@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import AddToCartButton from "./add-to-cart-button";
 import FavoriteButton from "@/features/favorites/components/favorite-button";
-import LinkButton from "@/shared/components/link-button-client-cmp";
 import {
   getDefaultSku,
   getProductMaxPrice,
   getProductMinPrice,
   getProductStock,
 } from "@/shared/lib/api/mappers";
-import type { Product } from "@/shared/types/api";
+import { formatPrice } from "@/shared/lib/format";
+import type { Product, Sku } from "@/shared/types/api";
 
 const ProductCard = ({ product }: { product: Product }) => {
   const image = product.cover ?? product.images[0] ?? null;
@@ -17,94 +17,105 @@ const ProductCard = ({ product }: { product: Product }) => {
   const maxPrice = getProductMaxPrice(product);
   const defaultSku = getDefaultSku(product);
   const stock = getProductStock(product);
-  const salePrices = product.skus
-    .filter(
-      (sku) =>
-        sku.compare_at_price !== null && sku.compare_at_price > sku.price
-    )
-    .map((sku) => sku.compare_at_price as number);
-  const salePrice = salePrices.length ? Math.min(...salePrices) : null;
-  const onSale = salePrice !== null;
+
+  // The strikethrough price must belong to the cheapest SKU being advertised.
+  const leadSku = product.skus.reduce<Sku | null>(
+    (best, sku) => {
+      if (!best || sku.price < best.price) return sku;
+      if (
+        sku.price === best.price &&
+        (sku.compare_at_price ?? 0) > (best.compare_at_price ?? 0)
+      ) {
+        return sku;
+      }
+      return best;
+    },
+    null
+  );
+  const compareAtPrice =
+    leadSku && leadSku.compare_at_price && leadSku.compare_at_price > leadSku.price
+      ? leadSku.compare_at_price
+      : null;
+  const discountPct = compareAtPrice
+    ? Math.round(((compareAtPrice - minPrice) / compareAtPrice) * 100)
+    : 0;
+  const soldOut = stock <= 0;
 
   const priceLabel =
-    maxPrice > minPrice
-      ? `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`
-      : `$${minPrice.toFixed(2)}`;
+    maxPrice > minPrice ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice);
 
   return (
-    <div className="group relative bg-bg-primary border border-border-primary w-full  overflow-hidden transition-all duration-500 hover:border-border-hover shadow-sm hover:shadow-md rounded-lg">
-      {/* 1. Image & Overlay Area */}
-      <div className="relative w-full md:h-48 h-40 overflow-hidden bg-bg-secondary">
-        {/* Status Badge */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-bg-overlay backdrop-blur px-2 py-1 border border-border-secondary z-10 rounded-sm">
-          <div
-            className={`w-1.5 h-1.5 rounded-full ${
-              stock > 0 ? "bg-emerald-500 animate-pulse" : "bg-red-500"
-            }`}
-          />
-          <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-text-primary">
-            {stock > 0 ? "In stock" : "Sold out"}
-          </span>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-foreground/25">
+      <div className="relative aspect-square w-full overflow-hidden bg-secondary">
+        <Link
+          href={`/products/${product.id}`}
+          aria-label={product.name}
+          className="absolute inset-0 block"
+          tabIndex={-1}
+        >
+          {image ? (
+            <Image
+              src={image}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={`object-contain p-4 transition-transform duration-500 ease-out sm:p-6 ${
+                soldOut ? "opacity-60" : "group-hover:scale-[1.04]"
+              }`}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+              No image
+            </div>
+          )}
+        </Link>
+
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
+          {soldOut ? (
+            <span className="rounded-md bg-foreground px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-background">
+              Sold out
+            </span>
+          ) : (
+            discountPct > 0 && (
+              <span className="rounded-md bg-accent px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent-foreground">
+                {discountPct}% off
+              </span>
+            )
+          )}
         </div>
 
-        {image ? (
-          <Image
-            src={image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-            priority
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-[10px] font-mono uppercase tracking-widest text-text-faint">
-            No image
-          </div>
-        )}
-
-        {onSale && (
-          <span className="absolute bottom-3 left-3 z-10 rounded-full bg-accent px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white">
-            Special offer
-          </span>
-        )}
-
-        {/* Favorites */}
-        <div className="absolute top-2.5 right-2.5 z-20">
+        <div className="absolute right-3 top-3 z-20">
           <FavoriteButton productId={product.id} compact />
         </div>
       </div>
 
-      {/* 2. Compact Info Section */}
-      <div className="p-4 pt-3">
-        {/* Title & Specs Row */}
-        <LinkButton
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <Link
           href={`/products/${product.id}`}
-          className="flex justify-between items-start gap-2 mb-3 cursor-pointer"
+          className="transition-colors hover:text-accent-strong"
         >
-          <div className="space-y-0.5 min-h-[2.25rem]">
-            <h3 className="text-[12px] font-black uppercase tracking-tight text-text-primary italic line-clamp-2">
-              {product.name}
-            </h3>
-          </div>
-          <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-text-faint group-hover:text-text-primary transition-colors" />
-        </LinkButton>
+          <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+            {product.name}
+          </h3>
+        </Link>
 
-        {/* 3. Bottom Row: Price & Action */}
-        <div className="flex items-center justify-between pt-3 border-t border-border-tertiary">
-          <div className="flex flex-col -space-y-0.5">
-            <span className="text-[9px] font-bold text-text-subtle uppercase tracking-wider">
-              {maxPrice > minPrice ? "From" : "Price"}
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg sm:text-xl font-black tracking-tighter text-text-primary">
-                {priceLabel}
-              </span>
-              {onSale && (
-                <span className="text-xs font-medium text-text-subtle line-through">
-                  ${salePrice.toFixed(2)}
+        <div className="mt-auto flex flex-col gap-3 pt-4">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-baseline gap-x-1.5 text-base font-semibold tracking-tight text-foreground">
+              <span className="whitespace-nowrap tabular-nums">{priceLabel}</span>
+              {compareAtPrice && (
+                <span className="text-xs font-normal text-muted-foreground line-through tabular-nums">
+                  {formatPrice(compareAtPrice)}
                 </span>
               )}
-            </div>
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {soldOut
+                ? "Currently unavailable"
+                : stock <= 5
+                  ? `Only ${stock} left`
+                  : "In stock"}
+            </p>
           </div>
 
           {defaultSku && (
@@ -115,10 +126,7 @@ const ProductCard = ({ product }: { product: Product }) => {
           )}
         </div>
       </div>
-
-      {/* 4. Scanning Line Effect */}
-      <div className="absolute top-0 left-0 w-full h-px bg-overlay-dark opacity-0 group-hover:opacity-100 group-hover:top-full transition-all duration-[1.2s] ease-linear pointer-events-none" />
-    </div>
+    </article>
   );
 };
 

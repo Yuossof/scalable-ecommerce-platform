@@ -245,7 +245,7 @@ export default function CategoriesManager() {
                           size="icon-sm"
                           onClick={() => setDeleting(cat)}
                           aria-label={`Delete ${cat.name}`}
-                          className="text-red-400 hover:text-red-300"
+                          className="text-destructive hover:text-destructive/80"
                         >
                           <Trash2 className="size-4" />
                         </Button>

@@ -2,155 +2,169 @@
 "use client"
 import React from 'react'
 import type { AddressInput } from '@/shared/types/api'
+import { Input } from '@/shared/ui/input'
+import { Label } from '@/shared/ui/label'
+import { Textarea } from '@/shared/ui/textarea'
 
 interface NewAddressFormProps {
   formData: AddressInput
   errors: Partial<AddressInput>
   onFormChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+  /** Prefix for element ids so multiple forms can coexist on a page. */
+  idPrefix?: string
 }
 
-const inputClass = (hasError?: string) =>
-  `w-full h-11 px-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 transition-all ${
-    hasError ? 'border-red-300' : 'border-gray-200'
-  }`
+const FieldError = ({ id, message }: { id: string; message?: string }) =>
+  message ? (
+    <p id={id} className="mt-1.5 text-xs text-destructive">
+      {message}
+    </p>
+  ) : null
 
 const NewAddressForm = ({
   formData,
   errors,
   onFormChange,
+  idPrefix = 'address',
 }: NewAddressFormProps) => {
-  return (
-    <div className="space-y-5">
-      <h3 className="font-semibold text-gray-900">New Address Details</h3>
+  const fieldId = (name: string) => `${idPrefix}-${name}`
 
-      {/* Full name */}
+  return (
+    <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        <Label htmlFor={fieldId('full_name')} className="mb-1.5">
           Full name
-        </label>
-        <input
+        </Label>
+        <Input
+          id={fieldId('full_name')}
           type="text"
           name="full_name"
+          autoComplete="name"
           value={formData.full_name ?? ''}
           onChange={onFormChange}
-          className={inputClass(errors.full_name)}
           placeholder="John Doe"
+          aria-invalid={Boolean(errors.full_name)}
+          aria-describedby={errors.full_name ? fieldId('full_name-error') : undefined}
+          className={errors.full_name ? 'border-destructive' : undefined}
         />
-        {errors.full_name && (
-          <p className="text-red-500 text-xs mt-1">{errors.full_name}</p>
-        )}
+        <FieldError id={fieldId('full_name-error')} message={errors.full_name} />
       </div>
 
-      {/* Phone + City */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <Label htmlFor={fieldId('phone')} className="mb-1.5">
             Phone
-          </label>
-          <input
+          </Label>
+          <Input
+            id={fieldId('phone')}
             type="tel"
             name="phone"
+            autoComplete="tel"
             value={formData.phone ?? ''}
             onChange={onFormChange}
-            className={inputClass(errors.phone)}
             placeholder="+1 (555) 000-0000"
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? fieldId('phone-error') : undefined}
+            className={errors.phone ? 'border-destructive' : undefined}
           />
-          {errors.phone && (
-            <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
-          )}
+          <FieldError id={fieldId('phone-error')} message={errors.phone} />
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <Label htmlFor={fieldId('city')} className="mb-1.5">
             City
-          </label>
-          <input
+          </Label>
+          <Input
+            id={fieldId('city')}
             type="text"
             name="city"
+            autoComplete="address-level2"
             value={formData.city ?? ''}
             onChange={onFormChange}
-            className={inputClass(errors.city)}
             placeholder="New York"
+            aria-invalid={Boolean(errors.city)}
+            aria-describedby={errors.city ? fieldId('city-error') : undefined}
+            className={errors.city ? 'border-destructive' : undefined}
           />
-          {errors.city && (
-            <p className="text-red-500 text-xs mt-1">{errors.city}</p>
-          )}
+          <FieldError id={fieldId('city-error')} message={errors.city} />
         </div>
       </div>
 
-      {/* Street + Area */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          <Label htmlFor={fieldId('street')} className="mb-1.5">
             Street
-          </label>
-          <input
+          </Label>
+          <Input
+            id={fieldId('street')}
             type="text"
             name="street"
+            autoComplete="address-line1"
             value={formData.street ?? ''}
             onChange={onFormChange}
-            className={inputClass(errors.street)}
             placeholder="123 Main Street"
+            aria-invalid={Boolean(errors.street)}
+            aria-describedby={errors.street ? fieldId('street-error') : undefined}
+            className={errors.street ? 'border-destructive' : undefined}
           />
-          {errors.street && (
-            <p className="text-red-500 text-xs mt-1">{errors.street}</p>
-          )}
+          <FieldError id={fieldId('street-error')} message={errors.street} />
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Area <span className="font-normal text-gray-400">(optional)</span>
-          </label>
-          <input
+          <Label htmlFor={fieldId('area')} className="mb-1.5">
+            Area <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <Input
+            id={fieldId('area')}
             type="text"
             name="area"
             value={formData.area ?? ''}
             onChange={onFormChange}
-            className="w-full h-11 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
             placeholder="Downtown"
           />
         </div>
       </div>
 
-      {/* Building + Apartment */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Building <span className="font-normal text-gray-400">(optional)</span>
-          </label>
-          <input
+          <Label htmlFor={fieldId('building')} className="mb-1.5">
+            Building <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <Input
+            id={fieldId('building')}
             type="text"
             name="building"
             value={formData.building ?? ''}
             onChange={onFormChange}
-            className="w-full h-11 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
-            placeholder="Apt 4B"
+            placeholder="Tower A"
           />
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Apartment <span className="font-normal text-gray-400">(optional)</span>
-          </label>
-          <input
+          <Label htmlFor={fieldId('apartment')} className="mb-1.5">
+            Apartment <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <Input
+            id={fieldId('apartment')}
             type="text"
             name="apartment"
             value={formData.apartment ?? ''}
             onChange={onFormChange}
-            className="w-full h-11 px-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
             placeholder="Unit 12"
           />
         </div>
       </div>
 
-      {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          Delivery notes <span className="font-normal text-gray-400">(optional)</span>
-        </label>
-        <textarea
+        <Label htmlFor={fieldId('notes')} className="mb-1.5">
+          Delivery notes <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Textarea
+          id={fieldId('notes')}
           name="notes"
           value={formData.notes ?? ''}
           onChange={onFormChange}
           rows={2}
-          className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500 resize-none"
           placeholder="Leave at the front desk"
         />
       </div>

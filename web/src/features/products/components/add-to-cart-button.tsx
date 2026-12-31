@@ -43,8 +43,6 @@ const AddToCartButton = ({ skuId, maxQuantity }: TProps) => {
   const outOfStock = maxQuantity <= 0;
   const atMax = quantity >= maxQuantity;
 
-  // ---------------- ADD TO CART ----------------
-
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       toast.info("Please sign in to add items to your cart");
@@ -66,8 +64,6 @@ const AddToCartButton = ({ skuId, maxQuantity }: TProps) => {
       setIsLoading(false);
     }
   };
-
-  // ---------------- UPDATE QUANTITY ----------------
 
   const updateQuantity = async (status: "inc" | "dec") => {
     if (!matchedItem) return;
@@ -99,8 +95,6 @@ const AddToCartButton = ({ skuId, maxQuantity }: TProps) => {
     }
   };
 
-  // ---------------- DELETE ITEM ----------------
-
   const handleDeleteCartItem = async () => {
     if (!matchedItem) return;
     try {
@@ -110,71 +104,67 @@ const AddToCartButton = ({ skuId, maxQuantity }: TProps) => {
     }
   };
 
+  if (!isMatch) {
+    return (
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        disabled={isLoading || outOfStock}
+        aria-label={outOfStock ? "Sold out" : "Add to cart"}
+        className="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isLoading ? (
+          <Spinner size={16} className="text-primary-foreground" />
+        ) : (
+          <>
+            <Plus aria-hidden="true" className="size-4" />
+            <span className="text-xs font-semibold">
+              {outOfStock ? "Sold out" : "Add"}
+            </span>
+          </>
+        )}
+      </button>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-3">
-      {/* ADD BUTTON */}
-      {!isMatch && (
-        <button
-          onClick={handleAddToCart}
-          disabled={isLoading || outOfStock}
-          className="group h-10 px-4 cursor-pointer flex items-center justify-center gap-2 bg-black text-white rounded-full shadow-md hover:shadow-lg hover:bg-zinc-800 active:scale-95 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed"
-        >
-          {isLoading ? (
-            <Spinner size={18} />
-          ) : (
-            <>
-              <Plus className="w-4 h-4 transition-transform duration-300" />
-              <span className="text-sm font-medium">
-                {outOfStock ? "Sold out" : "Add"}
-              </span>
-            </>
-          )}
-        </button>
-      )}
+    <div className="flex h-10 w-full shrink-0 items-center justify-between rounded-lg border border-border bg-background">
+      <button
+        type="button"
+        onClick={() => {
+          if (quantity === 1) handleDeleteCartItem();
+          else updateQuantity("dec");
+        }}
+        disabled={decLoading || quantity === 0}
+        aria-label={quantity === 1 ? "Remove from cart" : "Decrease quantity"}
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+      >
+        {decLoading ? (
+          <Spinner size={14} />
+        ) : quantity === 1 ? (
+          <X aria-hidden="true" className="size-3.5" />
+        ) : (
+          <Minus aria-hidden="true" className="size-3.5" />
+        )}
+      </button>
 
-      {/* QUANTITY CONTROLS */}
-      {isMatch && (
-        <div className="flex items-center  p-1 rounded-full backdrop-blur-sm border border-gray-200/50 ">
-          {/* DECREASE / DELETE */}
-          <button
-            onClick={() => {
-              if (quantity === 1) {
-                handleDeleteCartItem();
-              } else {
-                updateQuantity("dec");
-              }
-            }}
-            disabled={decLoading || quantity === 0}
-            className="w-8 h-8 flex items-center cursor-pointer justify-center rounded-full bg-white border-slate-100 border text-gray-600 hover:text-red-500 hover:shadow-md active:scale-90 transition-all disabled:opacity-50"
-          >
-            {decLoading ? (
-              <Spinner size={14} />
-            ) : quantity === 1 ? (
-              <X className="w-3.5 h-3.5" />
-            ) : (
-              <Minus className="w-3.5 h-3.5" />
-            )}
-          </button>
+      <span className="w-7 text-center text-sm font-semibold tabular-nums text-foreground">
+        {quantity}
+      </span>
 
-          {/* QUANTITY DISPLAY */}
-          <span className="w-8 text-center text-sm font-bold text-gray-800 tabular-nums">
-            {quantity}
-          </span>
-
-          {/* INCREASE */}
-          <button
-            onClick={() => updateQuantity("inc")}
-            disabled={incLoading || atMax}
-            className="w-8 h-8 flex items-center cursor-pointer justify-center rounded-full bg-black text-white shadow-sm hover:bg-zinc-800 hover:shadow-md active:scale-90 transition-all disabled:opacity-50"
-          >
-            {incLoading ? (
-              <Spinner size={14} className="text-white" />
-            ) : (
-              <Plus className="w-3.5 h-3.5" />
-            )}
-          </button>
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => updateQuantity("inc")}
+        disabled={incLoading || atMax}
+        aria-label="Increase quantity"
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+      >
+        {incLoading ? (
+          <Spinner size={14} className="text-primary-foreground" />
+        ) : (
+          <Plus aria-hidden="true" className="size-3.5" />
+        )}
+      </button>
     </div>
   );
 };

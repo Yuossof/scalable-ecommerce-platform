@@ -2,14 +2,18 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { ImageOff } from 'lucide-react';
 
 export default function ProductGallery({ images, productName }: { images: string[]; productName: string }) {
   const [selectedImage, setSelectedImage] = useState(0);
 
   if (!images.length) {
     return (
-      <div className="flex aspect-[4/4.5] items-center justify-center border border-border-primary bg-bg-secondary text-sm text-text-muted">
-        Product images coming soon
+      <div className="flex aspect-square items-center justify-center rounded-xl border border-border bg-secondary text-muted-foreground">
+        <div className="flex flex-col items-center gap-2 text-xs">
+          <ImageOff aria-hidden="true" className="size-5" />
+          Product images coming soon
+        </div>
       </div>
     );
   }
@@ -18,12 +22,17 @@ export default function ProductGallery({ images, productName }: { images: string
 
   return (
     <div
-      className={`grid gap-3 ${
-        hasThumbnails ? 'sm:grid-cols-[76px_minmax(0,1fr)] sm:gap-4' : ''
-      }`}
+      className={
+        hasThumbnails
+          ? 'grid gap-3 sm:grid-cols-[72px_minmax(0,1fr)]'
+          : ''
+      }
     >
       {hasThumbnails && (
-        <div className="order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-visible" aria-label="Product images">
+        <div
+          className="no-scrollbar order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-visible"
+          aria-label="Product images"
+        >
           {images.map((image, index) => (
             <button
               key={`${image}-${index}`}
@@ -31,25 +40,27 @@ export default function ProductGallery({ images, productName }: { images: string
               onClick={() => setSelectedImage(index)}
               aria-label={`Show image ${index + 1} of ${images.length}`}
               aria-pressed={selectedImage === index}
-              className={`relative size-[68px] shrink-0 overflow-hidden border bg-bg-secondary transition-colors sm:size-[76px] ${selectedImage === index ? 'border-text-primary' : 'border-border-primary hover:border-text-muted'}`}
+              className={`relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-secondary transition-colors sm:size-[72px] ${
+                selectedImage === index
+                  ? 'border-foreground ring-1 ring-foreground'
+                  : 'border-border hover:border-foreground/30'
+              }`}
             >
-              <Image src={image} alt="" fill sizes="76px" className="object-cover" />
+              <Image src={image} alt="" fill sizes="72px" className="object-contain p-1.5" />
             </button>
           ))}
         </div>
       )}
-      <div className="relative order-1 aspect-[4/4.5] overflow-hidden border border-border-primary bg-bg-secondary sm:order-2">
+
+      <div className="relative order-1 aspect-square overflow-hidden rounded-xl border border-border bg-secondary sm:order-2">
         <Image
           src={images[selectedImage]}
           alt={`${productName} product image ${selectedImage + 1}`}
           fill
           priority
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 75vw, 56vw"
-          className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 50vw"
+          className="object-contain p-6 sm:p-10"
         />
-        <span className="absolute bottom-4 right-4 bg-bg-primary/90 px-2.5 py-1 text-[10px] font-medium tabular-nums text-text-secondary">
-          {String(selectedImage + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
-        </span>
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ import { storeConfig } from "@/conf/config.store"
 import { Badge } from "@/shared/ui/badge"
 import { Button } from "@/shared/ui/button"
 import { Skeleton } from "@/shared/ui/skeleton"
+import { Sheet, SheetContent, SheetTitle } from "@/shared/ui/sheet"
 import { cn } from "@/shared/lib/utils"
 
 const NAV_ITEMS = [
@@ -53,7 +54,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   if (isLoading) {
     return (
       <div className="dark min-h-screen bg-background text-foreground flex">
-        <aside className="hidden lg:flex w-64 flex-col border-r border-border bg-[#0b0b0e] p-5 gap-6">
+        <aside className="hidden lg:flex w-64 flex-col border-r border-border bg-card p-5 gap-6">
           <Skeleton className="h-9 w-40" />
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -104,8 +105,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     return (
       <div className="dark min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-2xl">
-          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-red-500/20 bg-red-500/10">
-            <ShieldAlert className="size-6 text-red-400" />
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-destructive/25 bg-danger-soft">
+            <ShieldAlert className="size-6 text-destructive" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Access Restricted</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -209,22 +210,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   return (
     <div className="dark min-h-screen bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col border-r border-border bg-[#0b0b0e]">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col border-r border-border bg-card">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="fixed inset-y-0 left-0 z-10 w-64 border-r border-border bg-[#0b0b0e]">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="dark w-72 max-w-none gap-0 border-r border-border bg-card p-0"
+        >
+          <SheetTitle className="sr-only">Admin navigation</SheetTitle>
+          {sidebarContent}
+        </SheetContent>
+      </Sheet>
 
       {/* Main Content */}
       <div className="lg:pl-64 flex min-h-screen flex-col">
@@ -240,12 +240,18 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             >
               <Menu className="size-4" />
             </Button>
-            <span className="text-sm font-medium text-muted-foreground">
-              {NAV_ITEMS.find((item) =>
-                item.exact
-                  ? pathname === item.href
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
-              )?.label ?? "Dashboard"}
+            <span className="flex items-center gap-1.5 text-sm">
+              <span className="text-muted-foreground">Admin</span>
+              <span aria-hidden="true" className="text-muted-foreground/50">
+                /
+              </span>
+              <span className="font-semibold text-foreground">
+                {NAV_ITEMS.find((item) =>
+                  item.exact
+                    ? pathname === item.href
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`)
+                )?.label ?? "Dashboard"}
+              </span>
             </span>
           </div>
 

@@ -2,8 +2,10 @@
 "use client"
 import React, { useState } from 'react'
 import Image from 'next/image'
-import { ChevronDown, ChevronUp, Truck, Shield } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { CartItem, CouponPreview } from '@/shared/types/api'
+import { formatMoney } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 import CouponForm from './coupon-form'
 
 interface OrderSummaryProps {
@@ -36,126 +38,118 @@ const OrderSummary = ({
   const total = coupon ? coupon.total : subtotal
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden sticky top-24">
-      {/* Header */}
-      <div className="bg-slate-900 text-white px-6 py-4">
-        <h2 className="font-bold text-lg">Order Summary</h2>
-        <p className="text-slate-400 text-sm">
+    <section
+      aria-labelledby="order-summary-heading"
+      className="rounded-xl border border-border bg-card lg:sticky lg:top-[172px]"
+    >
+      <div className="flex items-baseline justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 id="order-summary-heading" className="text-base font-semibold">
+          Order summary
+        </h2>
+        <span className="text-xs text-muted-foreground">
           {itemCount} {itemCount === 1 ? 'item' : 'items'}
-        </p>
+        </span>
       </div>
 
-      <div className="p-6 space-y-6">
-        {/* Items Toggle */}
-        <div>
-          <button
-            onClick={() => setShowItems(!showItems)}
-            className="w-full flex items-center justify-between mb-4"
-          >
-            <span className="font-medium text-gray-900">Order Items</span>
-            {showItems ? (
-              <ChevronUp className="w-5 h-5 text-gray-500" />
-            ) : (
-              <ChevronDown className="w-5 h-5 text-gray-500" />
-            )}
-          </button>
+      <div className="p-5">
+        <button
+          type="button"
+          onClick={() => setShowItems((value) => !value)}
+          aria-expanded={showItems}
+          className="flex w-full cursor-pointer items-center justify-between text-sm font-medium text-foreground"
+        >
+          Order items
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('size-4 text-muted-foreground transition-transform', showItems && 'rotate-180')}
+          />
+        </button>
 
-          {showItems && (
-            <div className="space-y-4">
-              {items.length === 0 && (
-                <p className="text-sm text-gray-500">Your cart is empty.</p>
-              )}
-              {items.map((item) => (
-                <div key={item.cart_item_id} className="flex gap-3">
-                  <div className="relative w-16 h-16 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+        {showItems && (
+          <ul className="mt-4 space-y-4">
+            {items.length === 0 && (
+              <li className="text-sm text-muted-foreground">Your cart is empty.</li>
+            )}
+            {items.map((item) => (
+              <li key={item.cart_item_id} className="flex gap-3">
+                <div className="relative size-16 shrink-0">
+                  <div className="size-full overflow-hidden rounded-lg border border-border bg-secondary">
                     {item.cover ? (
                       <Image
                         src={item.cover}
                         alt={item.product_name}
                         fill
                         sizes="64px"
-                        className="object-contain p-2"
+                        className="object-contain p-1.5"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">
+                      <div className="flex h-full w-full items-center justify-center text-[10px] uppercase text-muted-foreground">
                         N/A
                       </div>
                     )}
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-slate-800 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                      {item.quantity}
-                    </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 line-clamp-2">
-                      {item.product_name}
-                    </p>
-                    <p className="text-sm font-semibold text-gray-900 mt-1">
-                      ${item.price.toFixed(2)}
-                    </p>
-                  </div>
+                  <span
+                    aria-label={`Quantity: ${item.quantity}`}
+                    className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-5 text-background"
+                  >
+                    {item.quantity}
+                  </span>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {canEditCoupon && (
-          <CouponForm
-            coupon={coupon}
-            error={couponError}
-            applying={applyingCoupon}
-            onApply={onApplyCoupon}
-            onRemove={onRemoveCoupon}
-          />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                    {item.product_name}
+                  </p>
+                  <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+                    {formatMoney(item.price)}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
 
-        {/* Price Breakdown */}
-        <div className="space-y-3 py-4 border-t border-gray-100">
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Subtotal</span>
-            <span className="font-medium text-gray-900">${subtotal.toFixed(2)}</span>
+        {canEditCoupon && (
+          <div className="mt-5 border-t border-border pt-5">
+            <CouponForm
+              coupon={coupon}
+              error={couponError}
+              applying={applyingCoupon}
+              onApply={onApplyCoupon}
+              onRemove={onRemoveCoupon}
+            />
+          </div>
+        )}
+
+        <dl className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm">
+          <div className="flex items-center justify-between">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="font-medium tabular-nums">{formatMoney(subtotal)}</dd>
           </div>
 
           {coupon && (
-            <div className="flex justify-between text-sm text-emerald-700">
-              <span>Discount ({coupon.code})</span>
-              <span className="font-medium">-${discount.toFixed(2)}</span>
+            <div className="flex items-center justify-between text-success">
+              <dt>Discount ({coupon.code})</dt>
+              <dd className="font-medium tabular-nums">-{formatMoney(discount)}</dd>
             </div>
           )}
 
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600 flex items-center gap-1">
-              Shipping
-              <Truck className="w-4 h-4 text-emerald-500" />
-            </span>
-            <span className="font-medium text-emerald-600">FREE</span>
+          <div className="flex items-center justify-between">
+            <dt className="text-muted-foreground">Shipping</dt>
+            <dd className="font-medium text-success">Free</dd>
           </div>
-        </div>
+        </dl>
 
-        {/* Total */}
-        <div className="pt-4 border-t border-gray-200">
-          <div className="flex justify-between items-center">
-            <span className="text-lg font-bold text-gray-900">Total</span>
-            <span className="text-2xl font-bold text-gray-900">${total.toFixed(2)}</span>
-          </div>
-          <p className="text-xs text-gray-400 text-right mt-1">
-            Final total is calculated by our server at order creation
-          </p>
+        <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4">
+          <span className="text-sm font-medium text-foreground">Total</span>
+          <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">
+            {formatMoney(total)}
+          </span>
         </div>
-
-        {/* Trust Badges */}
-        <div className="mt-6 pt-6 border-t border-gray-100 space-y-3">
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Shield className="w-4 h-4 text-emerald-500" />
-            <span>Payments secured by Stripe</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Truck className="w-4 h-4 text-emerald-500" />
-            <span>Free shipping</span>
-          </div>
-        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          The final total is calculated by our server when the order is created.
+        </p>
       </div>
-    </div>
+    </section>
   )
 }
 

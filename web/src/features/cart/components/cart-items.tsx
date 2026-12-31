@@ -12,19 +12,15 @@ interface CartItemsProps {
 
 const CartItems = ({ items, isLoading }: CartItemsProps) => {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-      {/* Header */}
-      <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-        <div className="grid grid-cols-12 gap-4 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-          <div className="col-span-6">Product</div>
-          <div className="col-span-2 text-center">Quantity</div>
-          <div className="col-span-2 text-center">Price</div>
-          <div className="col-span-2 text-right">Total</div>
-        </div>
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="hidden items-center justify-between border-b border-border px-5 py-3 sm:flex">
+        <span className="eyebrow text-muted-foreground">
+          {isLoading ? 'Loading items' : `${items.length} ${items.length === 1 ? 'product' : 'products'}`}
+        </span>
+        <span className="eyebrow text-muted-foreground">Quantity / Price</span>
       </div>
 
-      {/* Items */}
-      <div className="divide-y divide-gray-100">
+      <ul className="divide-y divide-border">
         {isLoading &&
           Array.from({ length: 3 }).map((_, index) => (
             <CartItemSkeleton key={index} />
@@ -34,7 +30,7 @@ const CartItems = ({ items, isLoading }: CartItemsProps) => {
           items.map((item) => (
             <CartItem key={item.cart_item_id} item={item} />
           ))}
-      </div>
+      </ul>
     </div>
   )
 }

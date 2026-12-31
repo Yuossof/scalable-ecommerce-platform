@@ -487,7 +487,7 @@ export default function ProductsManager() {
                             size="icon-sm"
                             onClick={() => setDeletingProduct(product)}
                             aria-label={`Delete ${product.name}`}
-                            className="text-red-400 hover:text-red-300"
+                            className="text-destructive hover:text-destructive/80"
                           >
                             <Trash2 className="size-4" />
                           </Button>
@@ -753,7 +753,7 @@ export default function ProductsManager() {
                           size="icon-sm"
                           onClick={() => void handleDeleteSku(sku.id)}
                           aria-label={`Delete SKU ${sku.sku}`}
-                          className="text-red-400 hover:text-red-300"
+                          className="text-destructive hover:text-destructive/80"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>

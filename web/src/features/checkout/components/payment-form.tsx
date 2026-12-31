@@ -8,8 +8,9 @@ import {
   useElements,
 } from '@stripe/react-stripe-js'
 import type { PaymentIntentResult } from '@stripe/stripe-js'
-import { ArrowLeft, CreditCard, Loader2 } from 'lucide-react'
+import { ArrowLeft, CreditCard, Loader2, Lock } from 'lucide-react'
 import { getStripePromise } from '@/shared/lib/stripe'
+import { Button } from '@/shared/ui/button'
 
 interface PaymentFormProps {
   clientSecret: string
@@ -19,7 +20,13 @@ interface PaymentFormProps {
 
 const appearance = {
   theme: 'stripe' as const,
-  variables: { colorPrimary: '#1e293b', borderRadius: '12px' },
+  variables: {
+    colorPrimary: '#111315',
+    colorText: '#111315',
+    colorBackground: '#ffffff',
+    borderRadius: '10px',
+    fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+  },
 }
 
 interface CheckoutFormProps {
@@ -60,53 +67,57 @@ const CheckoutForm = ({ onBack, onSuccess }: CheckoutFormProps) => {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 lg:p-8">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
-          <CreditCard className="w-5 h-5 text-slate-600" />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Payment</h2>
-          <p className="text-sm text-gray-500">Pay securely with Stripe</p>
-        </div>
-      </div>
+    <section
+      aria-labelledby="payment-heading"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6 lg:p-8"
+    >
+      <h2 id="payment-heading" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <CreditCard aria-hidden="true" className="size-5 text-muted-foreground" />
+        Payment
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Pay securely with Stripe. We never store your card details.
+      </p>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <PaymentElement options={{ layout: 'tabs' as const }} />
 
         {errorMessage && (
-          <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-lg">
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/25 bg-danger-soft px-4 py-3 text-sm text-destructive"
+          >
             {errorMessage}
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={!stripe || processing}
-          className="w-full h-12 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
-        >
+        <Button type="submit" size="lg" disabled={!stripe || processing} className="w-full">
           {processing ? (
             <>
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <Loader2 aria-hidden="true" className="animate-spin" />
               Processing…
             </>
           ) : (
-            'Pay now'
+            <>
+              <Lock aria-hidden="true" />
+              Pay now
+            </>
           )}
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="lg"
           onClick={onBack}
           disabled={processing}
-          className="w-full h-12 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+          className="w-full"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft aria-hidden="true" />
           Back to review
-        </button>
+        </Button>
       </form>
-    </div>
+    </section>
   )
 }
 

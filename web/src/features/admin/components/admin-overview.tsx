@@ -181,7 +181,7 @@ export default function AdminOverview() {
       {/* Main Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Recent Orders */}
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 lg:self-start">
           <CardHeader className="flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base">Recent Orders</CardTitle>

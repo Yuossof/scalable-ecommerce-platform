@@ -1,196 +1,192 @@
-// features/shop/components/filter-bar.tsx
-"use client"
-import { useState } from 'react'
-import { Check, ChevronDown, Grid2X2, LayoutGrid, List, X } from 'lucide-react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useShopProducts } from '@/features/shop/hooks/use-shop-products'
-import { SORT_OPTIONS, findPriceRange } from '@/features/shop/lib/shop-filters'
+"use client";
 
-export type ShopViewMode = 'grid' | 'grid-sm' | 'list'
+import { ArrowUpDown, Check, ChevronDown, Grid2X2, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
+import { useShopProducts } from "@/features/shop/hooks/use-shop-products";
+import { SORT_OPTIONS, findPriceRange } from "@/features/shop/lib/shop-filters";
+import { useShopQuery } from "./use-shop-query";
+import { cn } from "@/shared/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
+
+export type ShopViewMode = "grid" | "grid-sm" | "list";
+
+const VIEW_OPTIONS: { mode: ShopViewMode; label: string; icon: typeof LayoutGrid }[] = [
+  { mode: "grid", label: "Compact grid", icon: LayoutGrid },
+  { mode: "grid-sm", label: "Comfortable grid", icon: Grid2X2 },
+  { mode: "list", label: "List view", icon: List },
+];
 
 interface FilterBarProps {
-  viewMode: ShopViewMode
-  onViewModeChange: (mode: ShopViewMode) => void
+  viewMode: ShopViewMode;
+  onViewModeChange: (mode: ShopViewMode) => void;
+  onOpenFilters: () => void;
+  onClearFilters: () => void;
 }
 
-const FilterBar = ({ viewMode, onViewModeChange }: FilterBarProps) => {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const { category, prices, query, sort, total, currentPage, pageSize } = useShopProducts()
+const FilterBar = ({
+  viewMode,
+  onViewModeChange,
+  onOpenFilters,
+  onClearFilters,
+}: FilterBarProps) => {
+  const { category, prices, query, sort, total, currentPage, pageSize, isLoading } =
+    useShopProducts();
+  const { updateParams } = useShopQuery();
 
-  const [sortOpen, setSortOpen] = useState(false)
-
-  const updateParams = (updates: Record<string, string | null>) => {
-    const params = new URLSearchParams(searchParams.toString())
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value === null || value === '') params.delete(key)
-      else params.set(key, value)
-    })
-    params.delete('page')
-    const queryString = params.toString()
-    router.push(queryString ? `${pathname}?${queryString}` : pathname)
-  }
-
-  const activeFilters: { key: string; label: string; clear: () => void }[] = []
+  const activeFilters: { key: string; label: string; clear: () => void }[] = [];
 
   if (category) {
     activeFilters.push({
       key: `category-${category.id}`,
       label: category.name,
       clear: () => updateParams({ category: null }),
-    })
+    });
   }
 
   prices.forEach((value) => {
-    const range = findPriceRange(value)
+    const range = findPriceRange(value);
     activeFilters.push({
       key: `price-${value}`,
       label: range?.label ?? value,
       clear: () =>
-        updateParams({ price: prices.filter((price) => price !== value).join(',') || null }),
-    })
-  })
+        updateParams({
+          price: prices.filter((price) => price !== value).join(",") || null,
+        }),
+    });
+  });
 
   if (query) {
     activeFilters.push({
-      key: 'query',
+      key: "query",
       label: `“${query}”`,
       clear: () => updateParams({ q: null }),
-    })
+    });
   }
 
-  const clearAllFilters = () => updateParams({ category: null, price: null, q: null })
-
-  const start = total === 0 ? 0 : (currentPage - 1) * pageSize + 1
-  const end = Math.min(currentPage * pageSize, total)
+  const currentSort = SORT_OPTIONS.find((option) => option.value === sort) ?? SORT_OPTIONS[0];
+  const start = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const end = Math.min(currentPage * pageSize, total);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
-        {/* Left - Active Filters */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="text-sm font-medium text-slate-700">Filters:</span>
-
-          {activeFilters.length > 0 ? (
-            <>
-              {activeFilters.map((filter) => (
-                <button
-                  key={filter.key}
-                  onClick={filter.clear}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 text-slate-700 rounded-full text-sm font-medium hover:bg-slate-200 transition-colors cursor-pointer"
-                >
-                  {filter.label}
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ))}
-              <button
-                onClick={clearAllFilters}
-                className="text-sm text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
-              >
-                Clear all
-              </button>
-            </>
-          ) : (
-            <span className="text-sm text-slate-500">No filters applied</span>
-          )}
-        </div>
-
-        {/* Right - Sort & View */}
-        <div className="flex items-center gap-4">
-          {/* Results Count */}
-          <span className="text-sm text-slate-500 hidden sm:block">
-            <span className="font-semibold text-slate-900">{start}-{end}</span> of{' '}
-            <span className="font-semibold text-slate-900">{total}</span> products
-          </span>
-
-          <div className="h-6 w-px bg-slate-200 hidden sm:block" />
-
-          {/* Sort Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setSortOpen(!sortOpen)}
-              className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg hover:border-slate-400 transition-colors cursor-pointer"
-            >
-              <span className="text-sm font-medium text-slate-700">
-                Sort: {SORT_OPTIONS.find(o => o.value === sort)?.label}
+    <div className="mb-6 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenFilters}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted lg:hidden"
+          >
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+            Filters
+            {activeFilters.length > 0 && (
+              <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                {activeFilters.length}
               </span>
-              <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${sortOpen ? 'rotate-180' : ''}`} />
-            </button>
+            )}
+          </button>
 
-            {sortOpen && (
+          <p className="hidden text-sm text-muted-foreground sm:block" aria-live="polite">
+            {isLoading || total === 0 ? (
+              isLoading ? (
+                "Loading products…"
+              ) : (
+                "No products"
+              )
+            ) : (
               <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setSortOpen(false)}
-                />
-                <div className="absolute top-full right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg z-20 py-2">
-                  {SORT_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      onClick={() => {
-                        updateParams({ sort: option.value })
-                        setSortOpen(false)
-                      }}
-                      className="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center justify-between cursor-pointer"
-                    >
-                      <span className={sort === option.value ? 'font-semibold text-slate-900' : 'text-slate-700'}>
-                        {option.label}
-                      </span>
-                      {sort === option.value && (
-                        <Check className="w-4 h-4 text-slate-700" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                Showing <span className="font-medium text-foreground">{start}–{end}</span> of{" "}
+                <span className="font-medium text-foreground">{total}</span>
               </>
             )}
-          </div>
+          </p>
+        </div>
 
-          {/* View Mode */}
-          <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
-            <button
-              type="button"
-              onClick={() => onViewModeChange('grid')}
-              aria-label="Compact grid view"
-              aria-pressed={viewMode === 'grid'}
-              className={`p-2.5 transition-colors cursor-pointer ${viewMode === 'grid'
-                ? 'bg-slate-950 text-white'
-                : 'bg-white text-slate-500 hover:bg-slate-50'
-                }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange('grid-sm')}
-              aria-label="Large grid view"
-              aria-pressed={viewMode === 'grid-sm'}
-              className={`p-2.5 transition-colors cursor-pointer ${viewMode === 'grid-sm'
-                ? 'bg-slate-950 text-white'
-                : 'bg-white text-slate-500 hover:bg-slate-50'
-                }`}
-            >
-              <Grid2X2 className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange('list')}
-              aria-label="Wide list view"
-              aria-pressed={viewMode === 'list'}
-              className={`p-2.5 transition-colors cursor-pointer ${viewMode === 'list'
-                ? 'bg-slate-950 text-white'
-                : 'bg-white text-slate-500 hover:bg-slate-50'
-                }`}
-            >
-              <List className="w-4 h-4" />
-            </button>
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <ArrowUpDown aria-hidden="true" className="size-4 text-muted-foreground" />
+                <span className="sr-only">Sort by </span>
+                {currentSort.label}
+                <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              {SORT_OPTIONS.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  onSelect={() => updateParams({ sort: option.value })}
+                  className="justify-between gap-3"
+                >
+                  <span>{option.label}</span>
+                  {sort === option.value && <Check aria-hidden="true" className="size-4" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <div
+            role="group"
+            aria-label="Product layout"
+            className="hidden items-center rounded-lg border border-border bg-background p-0.5 sm:flex"
+          >
+            {VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onViewModeChange(mode)}
+                aria-label={label}
+                aria-pressed={viewMode === mode}
+                title={label}
+                className={cn(
+                  "inline-flex size-9 cursor-pointer items-center justify-center rounded-md transition-colors",
+                  viewMode === mode
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <Icon aria-hidden="true" className="size-4" />
+              </button>
+            ))}
           </div>
         </div>
       </div>
-    </div>
-  )
-}
 
-export default FilterBar
+      {activeFilters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Active
+          </span>
+          {activeFilters.map((filter) => (
+            <button
+              key={filter.key}
+              type="button"
+              onClick={filter.clear}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              {filter.label}
+              <X aria-hidden="true" className="size-3.5 text-muted-foreground" />
+              <span className="sr-only">Remove filter</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="cursor-pointer px-1.5 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FilterBar;
