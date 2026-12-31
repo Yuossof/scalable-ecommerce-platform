@@ -4,11 +4,10 @@ import { useState } from 'react';
 import VariantSelector from './variant-selector';
 import ProductActions from './product-actions';
 import { getDefaultSku } from '@/shared/lib/api/mappers';
+import { formatMoney } from '@/shared/lib/format';
+import { cn } from '@/shared/lib/utils';
+import { Badge } from '@/shared/ui/badge';
 import type { Product } from '@/shared/types/api';
-
-function formatPrice(price: number) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
-}
 
 /**
  * Client-side purchase panel: owns the selected-SKU state so the price and the
@@ -25,7 +24,7 @@ export default function ProductPurchase({ product }: { product: Product }) {
 
   if (!selectedSku) {
     return (
-      <p className="text-sm text-text-muted">
+      <p className="mt-6 border-t border-border pt-6 text-sm text-muted-foreground">
         This product is currently unavailable.
       </p>
     );
@@ -42,55 +41,56 @@ export default function ProductPurchase({ product }: { product: Product }) {
       )
     : 0;
 
+  const stockLabel =
+    selectedSku.quantity === 0
+      ? 'Out of stock'
+      : selectedSku.quantity <= 5
+        ? `Only ${selectedSku.quantity} left`
+        : 'In stock';
+
   return (
-    <div className="mt-7 space-y-6">
-      <div className="flex items-end justify-between border-b border-border-primary pb-6">
+    <div className="mt-6 border-t border-border pt-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-text-muted">Price</p>
-          <div className="mt-2 flex items-baseline gap-3">
-            <p className="text-3xl font-semibold tracking-[-.04em] tabular-nums">
-              {formatPrice(selectedSku.price)}
+          <p className="eyebrow text-muted-foreground">Price</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p className="font-display text-3xl font-semibold tracking-tight tabular-nums">
+              {formatMoney(selectedSku.price)}
             </p>
             {hasDiscount && (
-              <>
-                <span className="text-base text-text-muted line-through tabular-nums">
-                  {formatPrice(selectedSku.compare_at_price!)}
-                </span>
-                <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-700">
-                  Save {discountPct}%
-                </span>
-              </>
+              <span className="text-base text-muted-foreground line-through tabular-nums">
+                {formatMoney(selectedSku.compare_at_price!)}
+              </span>
             )}
+            {hasDiscount && <Badge variant="info">Save {discountPct}%</Badge>}
           </div>
         </div>
-        <div className="pb-1 text-right">
-          <p
-            className={`text-xs font-medium ${
-              selectedSku.quantity === 0
-                ? "text-red-600"
-                : selectedSku.quantity <= 5
-                  ? "text-amber-600"
-                  : "text-emerald-600"
-            }`}
-          >
-            {selectedSku.quantity === 0
-              ? "Out of stock"
+
+        <p
+          className={cn(
+            'pb-1 text-xs font-medium',
+            selectedSku.quantity === 0
+              ? 'text-destructive'
               : selectedSku.quantity <= 5
-                ? `Only ${selectedSku.quantity} left`
-                : "In stock"}
-          </p>
-          <p className="text-[11px] text-text-muted">Taxes included</p>
-        </div>
+                ? 'text-warning'
+                : 'text-success'
+          )}
+        >
+          {stockLabel}
+        </p>
       </div>
-      <VariantSelector
-        skus={product.skus}
-        selectedSkuId={selectedSku.id}
-        onSelect={setSelectedSkuId}
-      />
-      <ProductActions
-        skuId={selectedSku.id}
-        maxQuantity={selectedSku.quantity}
-      />
+
+      <div className="mt-6 space-y-6">
+        <VariantSelector
+          skus={product.skus}
+          selectedSkuId={selectedSku.id}
+          onSelect={setSelectedSkuId}
+        />
+        <ProductActions
+          skuId={selectedSku.id}
+          maxQuantity={selectedSku.quantity}
+        />
+      </div>
     </div>
   );
 }

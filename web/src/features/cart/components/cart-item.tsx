@@ -12,6 +12,8 @@ import {
 } from '@/store/slices/cart-slice-items'
 import { useToast } from '@/shared/hooks/use-toast'
 import { ApiError } from '@/shared/lib/errors/apiError'
+import { formatMoney } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 import Spinner from '@/shared/components/customs/spinner'
 
 interface CartItemProps {
@@ -67,86 +69,99 @@ const CartItem = ({ item }: CartItemProps) => {
   }
 
   return (
-    <div className={`p-6 transition-all duration-300 ${isRemoving ? 'opacity-50 scale-95' : ''}`}>
-      <div className="grid grid-cols-12 gap-4 items-center">
+    <li
+      className={cn(
+        'p-4 transition-opacity duration-200 sm:p-5',
+        isRemoving && 'opacity-50'
+      )}
+    >
+      <div className="flex gap-4">
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary sm:size-24">
+          {item.cover ? (
+            <Image
+              src={item.cover}
+              alt={item.product_name}
+              fill
+              sizes="(max-width: 640px) 80px, 96px"
+              className="object-contain p-2"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[10px] uppercase text-muted-foreground">
+              No image
+            </div>
+          )}
+        </div>
 
-        {/* Product Info - 6 columns */}
-        <div className="col-span-6 flex gap-4">
-          {/* Image */}
-          <div className="relative w-24 h-24 bg-gray-100 rounded-xl overflow-hidden shrink-0 group">
-            {item.cover ? (
-              <Image
-                src={item.cover}
-                alt={item.product_name}
-                fill
-                sizes="96px"
-                className="object-contain p-2 group-hover:scale-110 transition-transform duration-300"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-[10px] uppercase text-gray-400">
-                No image
-              </div>
-            )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                {item.product_name}
+              </p>
+              {item.summary && (
+                <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+                  {item.summary}
+                </p>
+              )}
+              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                {formatMoney(item.price)} each
+              </p>
+            </div>
+
+            <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground sm:text-base">
+              {formatMoney(totalPrice)}
+            </p>
           </div>
 
-          {/* Details */}
-          <div className="flex flex-col justify-center min-w-0">
-            <span className="font-semibold text-gray-900 line-clamp-2 text-sm">
-              {item.product_name}
-            </span>
-
-            {item.summary && (
-              <p className="text-xs text-gray-500 mt-1 line-clamp-2">{item.summary}</p>
-            )}
-
-            {/* Actions */}
-            <div className="flex items-center gap-4 mt-2">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
+            <div className="flex items-center rounded-lg border border-border bg-background p-0.5">
               <button
-                onClick={handleRemove}
-                disabled={isRemoving}
-                className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500 transition-colors disabled:opacity-50"
+                type="button"
+                onClick={() => updateQuantity(-1)}
+                disabled={decLoading || isRemoving}
+                aria-label="Decrease quantity"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 sm:size-8"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Remove
+                {decLoading ? (
+                  <Spinner size={14} />
+                ) : (
+                  <Minus aria-hidden="true" className="size-3.5" />
+                )}
+              </button>
+              <span
+                className="w-8 text-center text-sm font-semibold tabular-nums text-foreground"
+                aria-label={`Quantity: ${quantity}`}
+              >
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => updateQuantity(1)}
+                disabled={incLoading || isRemoving}
+                aria-label="Increase quantity"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 sm:size-8"
+              >
+                {incLoading ? (
+                  <Spinner size={14} />
+                ) : (
+                  <Plus aria-hidden="true" className="size-3.5" />
+                )}
               </button>
             </div>
-          </div>
-        </div>
 
-        {/* Quantity - 2 columns */}
-        <div className="col-span-2 flex justify-center">
-          <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
             <button
-              onClick={() => updateQuantity(-1)}
-              disabled={decLoading || isRemoving}
-              className="w-9 h-9 cursor-pointer flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              onClick={() => void handleRemove()}
+              disabled={isRemoving}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-danger-soft hover:text-destructive disabled:opacity-50"
             >
-              {decLoading ? <Spinner size={16} /> : <Minus className="w-4 h-4 text-gray-600" />}
-            </button>
-            <span className="w-10 text-center text-sm font-semibold text-gray-900 border-x border-gray-200">
-              {quantity}
-            </span>
-            <button
-              onClick={() => updateQuantity(1)}
-              disabled={incLoading || isRemoving}
-              className="w-9 h-9 cursor-pointer flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {incLoading ? <Spinner size={16} /> : <Plus className="w-4 h-4 text-gray-600" />}
+              <Trash2 aria-hidden="true" className="size-3.5" />
+              Remove
             </button>
           </div>
-        </div>
-
-        {/* Unit Price - 2 columns */}
-        <div className="col-span-2 text-center">
-          <span className="font-semibold text-gray-900">${item.price.toFixed(2)}</span>
-        </div>
-
-        {/* Total - 2 columns */}
-        <div className="col-span-2 text-right">
-          <span className="text-lg font-bold text-gray-900">${totalPrice.toFixed(2)}</span>
         </div>
       </div>
-    </div>
+    </li>
   )
 }
 

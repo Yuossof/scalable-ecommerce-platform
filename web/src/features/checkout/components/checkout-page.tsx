@@ -23,6 +23,10 @@ import {
   type CreateOrderResult,
 } from '@/shared/services/orders.service'
 import { ApiError } from '@/shared/lib/errors/apiError'
+import { cn } from '@/shared/lib/utils'
+import { AuthRequired } from '@/shared/components/auth-required'
+import { Button } from '@/shared/ui/button'
+import { ShoppingCart, ShoppingBag } from 'lucide-react'
 import type { Address, AddressInput } from '@/shared/types/api'
 import type { PaymentIntentResult } from '@stripe/stripe-js'
 
@@ -86,28 +90,25 @@ const CheckoutPage = () => {
   // Session is still being resolved.
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="w-10 h-10 border-4 border-gray-300 border-t-gray-800 rounded-full animate-spin" />
+      <div className="container-page flex items-center justify-center py-24">
+        <div
+          role="status"
+          aria-label="Loading checkout"
+          className="size-9 animate-spin rounded-full border-[3px] border-border border-t-foreground"
+        />
       </div>
     )
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="text-center max-w-md bg-white rounded-2xl border border-gray-200 p-10">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Sign in to check out</h1>
-          <p className="text-gray-500 mb-8">
-            Your cart and placed orders are tied to your account. Please sign in
-            to continue.
-          </p>
-          <Link
-            href="/auth/login?redirect=/checkout"
-            className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors"
-          >
-            Sign in
-          </Link>
-        </div>
+      <div className="container-page py-14 lg:py-20">
+        <AuthRequired
+          icon={ShoppingCart}
+          title="Sign in to check out"
+          description="Your cart and orders are tied to your account. Sign in to continue to checkout."
+          redirect="/checkout"
+        />
       </div>
     )
   }
@@ -117,18 +118,20 @@ const CheckoutPage = () => {
   // before that point is a genuine "go shop" state.
   if (!cartLoading && !orderResult && cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="text-center max-w-md bg-white rounded-2xl border border-gray-200 p-10">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h1>
-          <p className="text-gray-500 mb-8">
+      <div className="container-page py-14 lg:py-20">
+        <div className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-8 text-center sm:p-10">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-secondary text-foreground">
+            <ShoppingBag aria-hidden="true" className="size-5" />
+          </span>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight sm:text-2xl">
+            Your cart is empty
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Add some products to your cart before checking out.
           </p>
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors"
-          >
-            Browse products
-          </Link>
+          <Button asChild size="lg" className="mt-7">
+            <Link href="/shop">Browse products</Link>
+          </Button>
         </div>
       </div>
     )
@@ -159,18 +162,27 @@ const CheckoutPage = () => {
   const currentOrder = selectedAddress
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Steps */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+    <div className="bg-background">
+      <div className="border-b border-border bg-secondary/50">
+        <div className="container-page flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Link href="/cart" className="transition-colors hover:text-foreground">
+                Cart
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-foreground">Checkout</span>
+            </nav>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Checkout
+            </h1>
+          </div>
           <CheckoutSteps currentStep={currentStep} />
         </div>
       </div>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Form Section */}
+      <main className="container-page py-8 lg:py-10">
+        <div className="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
           {currentStep === 'shipping' && (
             <div className="lg:col-span-2">
               <ShippingForm
@@ -183,13 +195,10 @@ const CheckoutPage = () => {
             </div>
           )}
 
-          {/* Order Summary */}
           <div
-            className={`${
-              currentStep === 'payment' || currentStep === 'review'
-                ? 'lg:col-span-2'
-                : 'lg:col-span-1'
-            }`}
+            className={cn(
+              currentStep === 'shipping' ? 'lg:col-span-1' : 'lg:col-span-2'
+            )}
           >
             <OrderSummary
               items={cartItems}

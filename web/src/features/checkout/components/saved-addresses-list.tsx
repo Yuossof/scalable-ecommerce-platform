@@ -3,6 +3,7 @@
 import React from 'react'
 import { Plus, Check, Trash2 } from 'lucide-react'
 import type { Address } from '@/shared/types/api'
+import { cn } from '@/shared/lib/utils'
 
 interface SavedAddressesListProps {
   addresses: Address[]
@@ -22,83 +23,91 @@ const SavedAddressesList = ({
   onDeleteAddress,
 }: SavedAddressesListProps) => {
   return (
-    <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">
-        Saved Addresses
-      </label>
+    <fieldset>
+      <legend className="text-sm font-medium text-foreground">Saved addresses</legend>
 
-      <div className="grid gap-3">
+      <div className="mt-2.5 grid gap-3">
         {addresses.map((address) => {
           const isSelected = selectedAddressId === address.id && !showNewAddressForm
           const buildingLabel = address.building ? `, ${address.building}` : ''
           const areaLabel = address.area ? `${address.area}, ` : ''
-          const addressLine = `${address.street}${buildingLabel}, ${areaLabel}${address.city}`
+          const inputId = `saved-address-${address.id}`
 
           return (
             <div
               key={address.id}
-              onClick={() => onSelectAddress(address)}
-              className={`relative p-4 border-2 rounded-xl cursor-pointer transition-all ${isSelected
-                ? 'border-slate-800 bg-slate-50'
-                : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                }`}
+              className={cn(
+                'flex items-start gap-3 rounded-xl border p-4 transition-colors',
+                isSelected
+                  ? 'border-primary bg-secondary/60'
+                  : 'border-border hover:border-foreground/25'
+              )}
             >
-              <div className="flex items-start gap-3">
-                {/* Selection Indicator */}
-                <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isSelected ? 'border-slate-800 bg-slate-800' : 'border-gray-300'
-                    }`}
+              <input
+                id={inputId}
+                type="radio"
+                name="saved-address"
+                className="sr-only"
+                checked={isSelected}
+                onChange={() => onSelectAddress(address)}
+              />
+              <label htmlFor={inputId} className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors',
+                    isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
+                  )}
                 >
-                  {isSelected && <Check className="w-3 h-3 text-white" />}
-                </div>
+                  {isSelected && <Check className="size-3" strokeWidth={3} />}
+                </span>
 
-                {/* Address Details */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-semibold text-gray-900">
-                      {address.full_name}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600">
-                    {address.street}{buildingLabel}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-foreground">
+                    {address.full_name}
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                    {address.street}
+                    {buildingLabel}
                     {address.apartment ? `, ${address.apartment}` : ''}
-                  </p>
-                  <p className="text-sm text-gray-500 truncate">{addressLine}</p>
-                  <p className="text-sm text-gray-500">{address.phone}</p>
-                </div>
+                    <br />
+                    {areaLabel}
+                    {address.city}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    {address.phone}
+                  </span>
+                </span>
+              </label>
 
-                {/* Actions */}
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onDeleteAddress(address.id)
-                    }}
-                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => onDeleteAddress(address.id)}
+                aria-label={`Delete address for ${address.full_name}`}
+                className="shrink-0 cursor-pointer rounded-md p-2 text-muted-foreground transition-colors hover:bg-danger-soft hover:text-destructive"
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+              </button>
             </div>
           )
         })}
-      </div>
 
-      {/* Add New Address Button */}
-      <button
-        type="button"
-        onClick={onAddNewClick}
-        className={`w-full p-4 border-2 border-dashed rounded-xl flex items-center justify-center gap-2 transition-all ${showNewAddressForm
-          ? 'border-slate-800 bg-slate-50 text-slate-800'
-          : 'border-gray-300 text-gray-500 hover:border-gray-400 hover:text-gray-600'
-          }`}
-      >
-        <Plus className="w-5 h-5" />
-        <span className="font-medium">Add New Address</span>
-      </button>
-    </div>
+        <button
+          type="button"
+          onClick={onAddNewClick}
+          aria-pressed={showNewAddressForm}
+          className={cn(
+            'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 text-sm font-medium transition-colors',
+            showNewAddressForm
+              ? 'border-primary bg-secondary/60 text-foreground'
+              : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+          )}
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          Add a new address
+        </button>
+      </div>
+    </fieldset>
   )
 }
 

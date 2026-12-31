@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, MapPin, Package, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 const links = [
   { href: "/account/orders", label: "Orders", icon: Package },
@@ -18,36 +20,38 @@ const AccountNav = () => {
   return (
     <nav
       aria-label="Account sections"
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-border-primary pb-3"
+      className="flex items-center justify-between gap-4 border-b border-border"
     >
-      <div className="flex flex-wrap gap-2">
+      <ul className="no-scrollbar -mb-px flex min-w-0 items-center gap-1 overflow-x-auto">
         {links.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
-            <Link
-              key={href}
-              href={href}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                active
-                  ? "bg-slate-900 text-white"
-                  : "text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </Link>
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 text-sm font-medium transition-colors",
+                  active
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {isAdmin && (
-        <Link
-          href="/admin"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors"
-        >
-          <ShieldCheck className="w-4 h-4 text-orange-400" />
-          Admin Dashboard
-        </Link>
+        <Button asChild variant="outline" size="sm" className="hidden shrink-0 sm:inline-flex">
+          <Link href="/admin">
+            <ShieldCheck aria-hidden="true" />
+            Admin dashboard
+          </Link>
+        </Button>
       )}
     </nav>
   );

@@ -1,10 +1,20 @@
-// components/home/Hero.tsx
 "use client"
-import React, { useState, useEffect, useCallback } from 'react'
-import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Gamepad2, Headphones, Pause, Play, Smartphone, type LucideIcon } from 'lucide-react'
-import { storeConfig } from '@/conf/config.store'
-import Categories from '../categories/Categories'
+
+import React, { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Gamepad2,
+  Headphones,
+  Pause,
+  Play,
+  Smartphone,
+  type LucideIcon,
+} from "lucide-react"
+import { storeConfig } from "@/conf/config.store"
+import { cn } from "@/shared/lib/utils"
 
 const heroIcons: Record<string, LucideIcon> = {
   smartphone: Smartphone,
@@ -12,167 +22,158 @@ const heroIcons: Record<string, LucideIcon> = {
   audio: Headphones,
 }
 
+const AUTOPLAY_MS = 6000
+
 const Hero = () => {
+  const slides = storeConfig.heroSlides
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isPlaying, setIsPlaying] = useState(true)
-  const slides = storeConfig.heroSlides
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length)
   }, [slides.length])
 
-  const prevSlide = () => {
+  const prevSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
-  }
+  }, [slides.length])
 
   useEffect(() => {
     if (!isPlaying) return
-    const timer = setInterval(nextSlide, 5000)
+    // Never auto-advance for shoppers who prefer reduced motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const timer = setInterval(nextSlide, AUTOPLAY_MS)
     return () => clearInterval(timer)
   }, [isPlaying, nextSlide])
 
   return (
-    <section className="bg-gray-100">
-      <div className="max-w-7xl mx-auto px-4 py-4 lg:py-6">
-        <div className="grid lg:grid-cols-4 gap-4">
-          
-          {/* Main Banner */}
-          <div className="lg:col-span-4 relative rounded-2xl overflow-hidden">
-            {/* Slides */}
-            <div className="relative h-[300px] sm:h-[360px] lg:h-[450px]">
-              {slides.map((slide, index) => (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Featured promotions"
+      className="border-b border-border bg-background"
+    >
+      <div className="container-page pb-6 pt-5 lg:pb-8 lg:pt-7">
+        <div className="relative overflow-hidden rounded-2xl bg-foreground text-background">
+          <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[520px]">
+            {slides.map((slide, index) => {
+              const Icon = heroIcons[slide.icon] ?? Smartphone
+              const active = index === currentSlide
+              return (
                 <div
                   key={slide.id}
-                  className={`
-                    absolute inset-0 transition-all duration-700 ease-out
-                    ${index === currentSlide 
-                      ? 'opacity-100 translate-x-0' 
-                      : index < currentSlide 
-                        ? 'opacity-0 -translate-x-full' 
-                        : 'opacity-0 translate-x-full'
-                    }
-                  `}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${slides.length}`}
+                  aria-hidden={!active}
+                  className={cn(
+                    "absolute inset-0 transition-all duration-700 ease-out",
+                    active
+                      ? "translate-x-0 opacity-100"
+                      : index < currentSlide
+                        ? "pointer-events-none -translate-x-6 opacity-0"
+                        : "pointer-events-none translate-x-6 opacity-0"
+                  )}
                 >
-                  {/* Background */}
-                  <div className={`absolute inset-0 bg-linear-to-r ${slide.bgGradient}`} />
-                  
-                  {/* Content */}
-                  <div className="relative h-full flex items-center">
-                    <div className="w-full lg:w-1/2 px-6 sm:px-10 lg:px-12">
-                      {/* Tag */}
-                      <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs font-semibold mb-4">
+                  <div className="relative flex h-full flex-col justify-center px-6 pb-24 pt-10 sm:px-10 lg:px-14 lg:pb-20 lg:pt-12">
+                    <div className="max-w-xl">
+                      <span className="inline-flex items-center rounded-full border border-background/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-background/75">
                         {slide.tag}
                       </span>
-                      
-                      {/* Title */}
-                      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-3">
+
+                      <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
                         {slide.title}
-                      </h2>
-                      
-                      {/* Subtitle */}
-                      <p className="text-white/80 text-sm sm:text-base mb-2 max-w-md">
+                      </h1>
+
+                      <p className="mt-4 max-w-md text-sm leading-relaxed text-background/70 sm:text-base">
                         {slide.subtitle}
                       </p>
-                      
-                      {/* Price */}
-                      <p className="text-white text-xl sm:text-2xl font-bold mb-6">
+
+                      <p className="mt-6 text-lg font-semibold tabular-nums">
                         {slide.price}
                       </p>
-                      
-                      {/* CTA */}
-                      <Link
-                        href={slide.ctaLink}
-                        className="inline-flex items-center gap-2 bg-white text-gray-900 font-semibold px-6 py-3 rounded-full hover:bg-gray-100 transition-colors text-sm sm:text-base"
-                      >
-                        {slide.cta}
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
+
+                      <div className="mt-8 flex flex-wrap items-center gap-3">
+                        <Link
+                          href={slide.ctaLink}
+                          tabIndex={active ? 0 : -1}
+                          className="inline-flex h-12 items-center gap-2 rounded-lg bg-background px-6 text-sm font-semibold text-foreground transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+                        >
+                          {slide.cta}
+                          <ArrowRight aria-hidden="true" className="size-4" />
+                        </Link>
+                        <Link
+                          href="/shop"
+                          tabIndex={active ? 0 : -1}
+                          className="inline-flex h-12 items-center rounded-lg border border-background/25 px-6 text-sm font-semibold text-background transition-colors hover:bg-background/10"
+                        >
+                          Browse all products
+                        </Link>
+                      </div>
                     </div>
 
-                    {/* Product Visual */}
-                    <div className="hidden lg:flex absolute right-0 top-0 bottom-0 w-1/2 items-center justify-center p-8">
-                      {(() => {
-                        const Icon = heroIcons[slide.icon] ?? Smartphone
-                        return <Icon className="w-56 h-56 text-white/25 drop-shadow-2xl" aria-hidden="true" />
-                      })()}
-                    </div>
+                    <Icon
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-6 bottom-[-4rem] hidden size-[280px] text-background/[0.07] sm:block lg:bottom-[-2rem] lg:right-8 lg:size-[340px]"
+                    />
                   </div>
                 </div>
+              )
+            })}
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 px-6 pb-5 sm:px-10 lg:px-14">
+            <div className="flex items-center gap-2">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setCurrentSlide(index)}
+                  aria-label={`Show slide ${index + 1}: ${slide.title}`}
+                  aria-current={index === currentSlide}
+                  className={cn(
+                    "h-1.5 cursor-pointer rounded-full transition-all duration-300",
+                    index === currentSlide
+                      ? "w-7 bg-background"
+                      : "w-3 bg-background/35 hover:bg-background/60"
+                  )}
+                />
               ))}
             </div>
 
-            {/* Controls */}
-            <div className="absolute bottom-4 left-6 sm:left-10 flex items-center gap-3">
-              {/* Dots */}
-              <div className="flex items-center gap-2">
-                {slides.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentSlide(index)}
-                    className={`
-                      h-2 rounded-full transition-all duration-300
-                      ${index === currentSlide 
-                        ? 'w-8 bg-white' 
-                        : 'w-2 bg-white/50 hover:bg-white/70'
-                      }
-                    `}
-                  />
-                ))}
-              </div>
-
-              {/* Play/Pause */}
+            <div className="flex items-center gap-1.5">
+              <span className="mr-2 hidden text-xs font-medium tabular-nums text-background/60 sm:inline">
+                {String(currentSlide + 1).padStart(2, "0")} /{" "}
+                {String(slides.length).padStart(2, "0")}
+              </span>
               <button
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                type="button"
+                onClick={() => setIsPlaying((playing) => !playing)}
+                aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-background/20 text-background transition-colors hover:bg-background/10"
               >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isPlaying ? (
+                  <Pause aria-hidden="true" className="size-4" />
+                ) : (
+                  <Play aria-hidden="true" className="size-4" />
+                )}
               </button>
-            </div>
-
-            {/* Navigation Arrows */}
-            <div className="absolute bottom-4 right-4 flex items-center gap-2">
               <button
+                type="button"
                 onClick={prevSlide}
-                className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                aria-label="Previous slide"
+                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-background/20 text-background transition-colors hover:bg-background/10"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft aria-hidden="true" className="size-5" />
               </button>
               <button
+                type="button"
                 onClick={nextSlide}
-                className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-900 hover:bg-gray-100 transition-colors"
+                aria-label="Next slide"
+                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg bg-background text-foreground transition-colors hover:bg-background/90"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight aria-hidden="true" className="size-5" />
               </button>
             </div>
           </div>
-
-
-        </div>
-
-        {/* Categories Quick Access */}
-        <Categories />
-
-        {/* Features Bar */}
-        <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {storeConfig.features.map((feature, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 bg-white rounded-xl p-4"
-            >
-              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-                <span className="text-slate-800 text-lg">
-                  {feature.icon === 'Truck' && '🚚'}
-                  {feature.icon === 'Shield' && '🛡️'}
-                  {feature.icon === 'RotateCcw' && '↩️'}
-                  {feature.icon === 'Headphones' && '🎧'}
-                </span>
-              </div>
-              <div>
-                <p className="font-semibold text-primary text-sm">{feature.title}</p>
-                <p className="text-xs text-slate-500">{feature.desc}</p>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>

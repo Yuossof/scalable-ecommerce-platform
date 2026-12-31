@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none transition-[color,box-shadow]",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-5 tracking-wide transition-colors [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
@@ -12,16 +12,16 @@ const badgeVariants = cva(
           "border-transparent bg-primary text-primary-foreground",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground",
-        destructive:
-          "border-transparent bg-destructive/15 text-red-400 border-red-500/20",
-        success:
-          "border-emerald-500/20 bg-emerald-500/15 text-emerald-400",
-        warning:
-          "border-amber-500/20 bg-amber-500/15 text-amber-300",
-        info:
-          "border-sky-500/20 bg-sky-500/15 text-sky-400",
         outline:
-          "border-border text-foreground",
+          "border-border bg-background text-foreground",
+        success:
+          "border-transparent bg-success-soft text-success",
+        warning:
+          "border-transparent bg-warning-soft text-warning",
+        info:
+          "border-transparent bg-accent-soft text-accent-strong",
+        destructive:
+          "border-transparent bg-danger-soft text-destructive",
       },
     },
     defaultVariants: {

@@ -1,25 +1,20 @@
-// features/shop/components/sidebar/side-bar.tsx
-import { Search, ChevronDown, Zap } from 'lucide-react'
-import { CategoryImage } from '@/shared/components/category-image'
-import type { Category } from '@/shared/types/api'
-import { PRICE_RANGES } from '@/features/shop/lib/shop-filters'
+import { Check, Search } from "lucide-react";
+import { CategoryImage } from "@/shared/components/category-image";
+import { cn } from "@/shared/lib/utils";
+import type { Category } from "@/shared/types/api";
+import { PRICE_RANGES } from "@/features/shop/lib/shop-filters";
 
 interface ShopSidebarProps {
-  items: Category[]
-  loading: boolean
-  category: string | null
-  query: string
-  selectedPrices: string[]
-  priceCounts: Record<string, number>
-  categoryCounts: Record<string, number>
-  expandedSections: {
-    categories: boolean
-    price: boolean
-  }
-  onSearch: (value: string) => void
-  onSelectCategory: (slug: string) => void
-  onToggleSection: (section: keyof ShopSidebarProps['expandedSections']) => void
-  onTogglePrice: (value: string) => void
+  items: Category[];
+  loading: boolean;
+  category: string | null;
+  query: string;
+  selectedPrices: string[];
+  priceCounts: Record<string, number>;
+  categoryCounts: Record<string, number>;
+  onSearch: (value: string) => void;
+  onSelectCategory: (slug: string) => void;
+  onTogglePrice: (value: string) => void;
 }
 
 const ShopSidebar = ({
@@ -30,162 +25,153 @@ const ShopSidebar = ({
   selectedPrices,
   priceCounts,
   categoryCounts,
-  expandedSections,
   onSearch,
   onSelectCategory,
-  onToggleSection,
   onTogglePrice,
 }: ShopSidebarProps) => {
+  const allCount = items.reduce(
+    (total, cat) => total + (categoryCounts[cat.slug] ?? 0),
+    0
+  );
+
   return (
-    <aside className="w-64 shrink-0 hidden lg:block">
-      <div className="sticky top-24 space-y-6">
+    <div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = new FormData(event.currentTarget).get("q");
+          onSearch(typeof value === "string" ? value : "");
+        }}
+        className="relative"
+      >
+        <label htmlFor="shop-filter-search" className="sr-only">
+          Search products
+        </label>
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          id="shop-filter-search"
+          type="search"
+          name="q"
+          defaultValue={query}
+          key={query}
+          placeholder="Search products"
+          className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+        />
+      </form>
 
-        {/* Search */}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            const value = new FormData(event.currentTarget).get('q')
-            onSearch(typeof value === 'string' ? value : '')
-          }}
-          className="relative"
-        >
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
-            type="text"
-            name="q"
-            defaultValue={query}
-            key={query}
-            placeholder="Search products..."
-            className="w-full h-11 pl-11 pr-4 bg-gray-100 border-0 rounded-xl text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-500"
-          />
-        </form>
+      <section className="mt-7" aria-labelledby="filter-categories-heading">
+        <h2 id="filter-categories-heading" className="eyebrow text-muted-foreground">
+          Category
+        </h2>
 
-        {/* Categories */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <button
-            onClick={() => onToggleSection('categories')}
-            className="w-full flex items-center justify-between p-4 hover:bg-slate-50"
-          >
-            <span className="font-semibold text-gray-900">Categories</span>
-            <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${expandedSections.categories ? 'rotate-180' : ''}`} />
-          </button>
+        {loading ? (
+          <div className="mt-3 space-y-1.5">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div key={index} className="h-10 animate-pulse rounded-lg bg-secondary" />
+            ))}
+          </div>
+        ) : (
+          <ul className="mt-3 space-y-0.5">
+            <li>
+              <button
+                type="button"
+                onClick={() => onSelectCategory("")}
+                aria-current={!category}
+                className={cn(
+                  "flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors",
+                  !category
+                    ? "bg-secondary font-semibold text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <span>All products</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{allCount}</span>
+              </button>
+            </li>
 
-          {expandedSections.categories && (
-            loading ? (
-              <div className="flex flex-col gap-2 px-2 pb-2">
-                <div className="h-11 bg-slate-200 animate-pulse rounded-lg" />
-                <div className="h-11 bg-slate-200 animate-pulse rounded-lg" />
-                <div className="h-11 bg-slate-200 animate-pulse rounded-lg" />
-              </div>
-            ) : (
-              <div className="px-2 pb-2">
-                <button
-                  onClick={() => onSelectCategory('')}
-                  className={`w-full flex items-center justify-between p-3 cursor-pointer rounded-lg transition-colors ${!category
-                    ? 'bg-slate-100 text-slate-900'
-                    : 'hover:bg-gray-50 text-gray-700'
-                    }`}
-                >
-                  <span className="text-sm font-medium">All Products</span>
-                  <span className={`text-xs ${!category ? 'text-slate-600' : 'text-gray-400'}`}>
-                    {items.reduce((total, cat) => total + (categoryCounts[cat.slug] ?? 0), 0)}
-                  </span>
-                </button>
-
-                {items.map((cat) => (
+            {items.map((cat) => {
+              const active = category === cat.slug;
+              return (
+                <li key={cat.id}>
                   <button
-                    key={cat.id}
+                    type="button"
                     onClick={() => onSelectCategory(cat.slug)}
-                    className={`w-full flex items-center justify-between gap-2 p-3 cursor-pointer rounded-lg transition-colors ${category === cat.slug
-                      ? 'bg-slate-100 text-slate-900'
-                      : 'hover:bg-gray-50 text-gray-700'
-                      }`}
+                    aria-current={active}
+                    className={cn(
+                      "flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors",
+                      active
+                        ? "bg-secondary font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <CategoryImage
                         name={cat.name}
                         image={cat.image}
                         sizes="24px"
-                        className="size-6 rounded-md bg-primary/10"
-                        fallbackClassName="text-xs font-bold uppercase text-primary"
+                        className="size-6 rounded-md bg-secondary"
+                        fallbackClassName="text-[10px] font-bold uppercase text-muted-foreground"
                       />
-                      <span className="truncate text-sm font-medium">{cat.name}</span>
+                      <span className="truncate">{cat.name}</span>
                     </span>
-                    <span className={`shrink-0 text-xs ${category === cat.slug ? 'text-slate-600' : 'text-gray-400'}`}>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                       {categoryCounts[cat.slug] ?? 0}
                     </span>
                   </button>
-                ))}
+                </li>
+              );
+            })}
 
-                {items.length === 0 && (
-                  <p className="px-3 py-2 text-sm text-gray-400">No categories yet.</p>
-                )}
-              </div>
-            )
-          )}
+            {items.length === 0 && (
+              <li className="px-3 py-2 text-sm text-muted-foreground">No categories yet.</li>
+            )}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-7" aria-labelledby="filter-price-heading">
+        <h2 id="filter-price-heading" className="eyebrow text-muted-foreground">
+          Price
+        </h2>
+        <div className="mt-3 space-y-0.5" role="group" aria-labelledby="filter-price-heading">
+          {PRICE_RANGES.map((range) => {
+            const checked = selectedPrices.includes(range.value);
+            return (
+              <button
+                key={range.value}
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                onClick={() => onTogglePrice(range.value)}
+                className="group flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors hover:bg-muted"
+              >
+                <span className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "grid size-4 shrink-0 place-items-center rounded border transition-colors",
+                      checked
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border group-hover:border-foreground/40"
+                    )}
+                  >
+                    {checked && <Check className="size-3" strokeWidth={3} />}
+                  </span>
+                  <span className="text-foreground">{range.label}</span>
+                </span>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {priceCounts[range.value] ?? 0}
+                </span>
+              </button>
+            );
+          })}
         </div>
+      </section>
+    </div>
+  );
+};
 
-        {/* Price Range */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <button
-            onClick={() => onToggleSection('price')}
-            className="w-full flex items-center justify-between p-4 hover:bg-slate-50"
-          >
-            <span className="font-semibold text-gray-900">Price Range</span>
-            <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${expandedSections.price ? 'rotate-180' : ''}`} />
-          </button>
-
-          {expandedSections.price && (
-            <div className="px-4 pb-4 space-y-3">
-              {PRICE_RANGES.map((range) => (
-                <label
-                  key={range.value}
-                  className="flex items-center justify-between cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${selectedPrices.includes(range.value)
-                      ? 'bg-slate-800 border-slate-800'
-                      : 'border-gray-300 group-hover:border-slate-400'
-                      }`}>
-                      {selectedPrices.includes(range.value) && (
-                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
-                    </div>
-                    <span className="text-sm text-gray-700 group-hover:text-gray-900">
-                      {range.label}
-                    </span>
-                  </div>
-                  <span className="text-xs text-gray-400">{priceCounts[range.value] ?? 0}</span>
-                  <input
-                    type="checkbox"
-                    checked={selectedPrices.includes(range.value)}
-                    onChange={() => onTogglePrice(range.value)}
-                    className="sr-only"
-                  />
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Flash Sale Banner */}
-        <div className="bg-linear-to-br from-gradient-slate-start to-(--color-gradient-slate-end) rounded-xl p-5 text-white">
-          <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-            <span className="font-bold">Flash Sale</span>
-          </div>
-          <p className="text-sm text-slate-300 mb-4">
-            Up to 50% off on selected items. Limited time offer!
-          </p>
-          <button className="w-full py-2.5 bg-white text-slate-900 font-semibold rounded-lg hover:bg-slate-100 transition-colors">
-            Shop Now
-          </button>
-        </div>
-      </div>
-    </aside>
-  )
-}
-
-export default ShopSidebar
+export default ShopSidebar;

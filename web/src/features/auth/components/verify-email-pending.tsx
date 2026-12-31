@@ -6,6 +6,8 @@ import { MailCheck, Loader2 } from "lucide-react"
 import { resendVerificationService } from "@/shared/services/auth.service"
 import { ApiError } from "@/shared/lib/errors/apiError"
 import { useToast } from "@/shared/hooks/use-toast"
+import AuthShell from "./auth-shell"
+import { Button } from "@/shared/ui/button"
 
 /**
  * Shown after registration while the account awaits email verification.
@@ -35,50 +37,50 @@ const VerifyEmailPending = () => {
   }
 
   return (
-    <div className="bg-gray-50 flex items-center justify-center p-4 min-h-full w-full">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm text-center">
-          <div className="mx-auto w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mb-5">
-            <MailCheck className="w-7 h-7 text-slate-700" />
-          </div>
+    <AuthShell
+      title="Check your inbox"
+      description="One more step to activate your account."
+      footer={
+        <>
+          Already verified?{" "}
+          <Link href="/auth/login" className="font-semibold text-foreground underline underline-offset-4">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <div className="text-center">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-secondary text-foreground">
+          <MailCheck aria-hidden="true" className="size-5" />
+        </span>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          We sent a verification link to{" "}
+          {email ? (
+            <span className="font-medium text-foreground">{email}</span>
+          ) : (
+            "your email address"
+          )}
+          . Click it to activate your account.
+        </p>
 
-          <h1 className="text-2xl font-bold text-gray-900">Check your inbox</h1>
-          <p className="text-gray-500 mt-2 text-sm leading-relaxed">
-            We&apos;ve sent a verification link to your email address
-            {email ? (
-              <>
-                {" "}
-                <span className="font-medium text-gray-700">{email}</span>
-              </>
-            ) : null}
-            . Click the link to activate your account.
-          </p>
-
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={!email || loading}
-            className="mt-6 w-full h-11 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Sending…
-              </>
-            ) : (
-              "Resend verification email"
-            )}
-          </button>
-
-          <p className="text-gray-500 mt-6 text-sm">
-            Already verified?{" "}
-            <Link href="/auth/login" className="text-slate-800 font-semibold hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
+        <Button
+          type="button"
+          size="lg"
+          onClick={handleResend}
+          disabled={!email || loading}
+          className="mt-6 w-full"
+        >
+          {loading ? (
+            <>
+              <Loader2 aria-hidden="true" className="animate-spin" />
+              Sending…
+            </>
+          ) : (
+            "Resend verification email"
+          )}
+        </Button>
       </div>
-    </div>
+    </AuthShell>
   )
 }
 
