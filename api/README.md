@@ -309,6 +309,12 @@ Run database migrations:
 npm run db:migrate
 ```
 
+Applied migration filenames are recorded in the `schema_migrations` table.
+Subsequent runs execute only new `.sql` files, in filename order. Treat applied
+migration files as immutable; create a new numbered file for schema changes.
+The first run with this migration tracking enabled applies the existing
+migration files once and records them.
+
 Copy `.env.example` to `.env` and provide local credentials before starting the
 API. Never commit `.env`; secrets must be supplied through environment
 variables.

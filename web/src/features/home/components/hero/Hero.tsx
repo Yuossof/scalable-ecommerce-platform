@@ -37,9 +37,9 @@ const Hero = () => {
         <div className="grid lg:grid-cols-4 gap-4">
           
           {/* Main Banner */}
-          <div className="lg:col-span-3 relative rounded-2xl overflow-hidden">
+          <div className="lg:col-span-4 relative rounded-2xl overflow-hidden">
             {/* Slides */}
-            <div className="relative h-[280px] sm:h-[340px] lg:h-[420px]">
+            <div className="relative h-[300px] sm:h-[360px] lg:h-[450px]">
               {slides.map((slide, index) => (
                 <div
                   key={slide.id}
@@ -146,38 +146,7 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Side Banners */}
-          <div className="hidden lg:flex flex-col gap-4">
-            {/* Banner 1 */}
-            <Link href="/shop?category=audio" className="flex-1 relative rounded-2xl overflow-hidden group">
-              <div className="absolute inset-0 bg-linear-to-br from-accent  to-accent-strong" />
-              <div className="relative h-full p-5 flex flex-col justify-between">
-                <div>
-                  <span className="text-white/80 text-xs font-medium">Hot Deal</span>
-                  <h3 className="text-white font-bold text-lg mt-1">Wireless Earbuds</h3>
-                  <p className="text-white/80 text-sm mt-1">Up to 40% OFF</p>
-                </div>
-                <span className="text-white text-sm font-semibold group-hover:underline">
-                  Shop Now →
-                </span>
-              </div>
-            </Link>
 
-            {/* Banner 2 */}
-            <Link href="/shop?category=wearables" className="flex-1 relative rounded-2xl overflow-hidden group">
-              <div className="absolute inset-0 bg-linear-to-br  from-primary-light/70 to-accent-light/60" />
-              <div className="relative h-full p-5 flex flex-col justify-between">
-                <div>
-                  <span className="text-white/80 text-xs font-medium">New Arrival</span>
-                  <h3 className="text-white font-bold text-lg mt-1">Smart Watches</h3>
-                  <p className="text-white/80 text-sm mt-1">Latest Collection</p>
-                </div>
-                <span className="text-white text-sm font-semibold group-hover:underline">
-                  Explore →
-                </span>
-              </div>
-            </Link>
-          </div>
         </div>
 
         {/* Categories Quick Access */}

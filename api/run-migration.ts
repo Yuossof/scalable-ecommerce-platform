@@ -22,15 +22,41 @@ export async function migrate() {
             return aNumber - bNumber
         })
 
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i]
-        const filePath = path.join(folderPath, file)
-        console.log(filePath)
+    await sql.begin(async (transaction) => {
+        await transaction`SELECT pg_advisory_xact_lock(1947532106)`
+        await transaction`
+            CREATE TABLE IF NOT EXISTS schema_migrations (
+                name TEXT PRIMARY KEY,
+                applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        `
 
-        const data = await fs.readFile(filePath, "utf-8")
-        await sql.unsafe(data)
-        console.log(`Executed: ${file}`)
-    }
+        const appliedMigrations = await transaction`
+            SELECT name FROM schema_migrations
+        `
+        const appliedNames = new Set(appliedMigrations.map(({ name }) => name))
+        let pendingCount = 0
+
+        for (const file of files) {
+            if (appliedNames.has(file)) {
+                continue
+            }
+
+            const filePath = path.join(folderPath, file)
+            const data = await fs.readFile(filePath, "utf-8")
+
+            await transaction.unsafe(data)
+            await transaction`
+                INSERT INTO schema_migrations (name) VALUES (${file})
+            `
+            console.log(`Executed: ${file}`)
+            pendingCount++
+        }
+
+        if (pendingCount === 0) {
+            console.log("No pending migrations.")
+        }
+    })
 }
 
 migrate()
