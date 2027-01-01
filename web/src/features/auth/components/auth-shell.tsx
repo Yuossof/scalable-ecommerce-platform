@@ -13,18 +13,6 @@ export const AuthShell = ({ title, description, children, footer }: AuthShellPro
   <div className="container-page flex justify-center py-12 lg:py-20">
     <div className="w-full max-w-md">
       <div className="text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2.5"
-          aria-label="TechZone home"
-        >
-          <span className="grid size-8 place-items-center rounded-lg bg-accent font-display text-sm font-bold text-accent-foreground">
-            T
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight text-foreground">
-            TechZone
-          </span>
-        </Link>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         {description ? (
           <p className="mt-2 text-sm text-muted-foreground">{description}</p>
