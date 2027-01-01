@@ -105,7 +105,7 @@ func (n *NotificationWorker) Close() error {
 
 func (n *NotificationWorker) SendMail(email, subject, body string) error {
 	params := &resend.SendEmailRequest{
-		From:    "Store <noreply@hop.bridge0.tech>",
+		From:    "Store <noreply@shop.bridge0.tech>",
 		To:      []string{email},
 		Html:    body,
 		Subject: subject,
