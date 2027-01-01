@@ -111,8 +111,12 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
   const subtotal = useSelector(selectCartSubtotal)
   const [searchValue, setSearchValue] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchResults = useProductSearch(searchValue)
+  const searchError = searchResults.error?.trimStart().startsWith("<")
+    ? "Search is temporarily unavailable. Please try again."
+    : searchResults.error
 
   useEffect(() => {
     if (isAuthenticated) dispatch(fetchCartItems())
@@ -122,15 +126,30 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
     if (searchOpen) searchInputRef.current?.focus()
   }, [searchOpen])
 
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (target instanceof Element && target.closest("[data-header-search]")) return
+      setSuggestionsOpen(false)
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
+  }, [])
+
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const value = searchValue.trim()
     setSearchOpen(false)
+    setSuggestionsOpen(false)
     setSearchValue("")
     router.push(value ? `/shop?q=${encodeURIComponent(value)}` : "/shop")
   }
 
-  const closeSearchResults = () => setSearchValue("")
+  const closeSearchResults = () => {
+    setSearchValue("")
+    setSuggestionsOpen(false)
+  }
 
   const handleLogout = async () => {
     await logout()
@@ -175,6 +194,7 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
             onSubmit={handleSearch}
             role="search"
             aria-label="Product search"
+            data-header-search
             className="relative hidden min-w-0 flex-1 lg:block"
           >
             <div className="relative mx-auto max-w-xl">
@@ -183,7 +203,14 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
                 <input
                   type="search"
                   value={searchValue}
-                  onChange={(event) => setSearchValue(event.target.value)}
+                  onFocus={() => setSuggestionsOpen(true)}
+                  onChange={(event) => {
+                    setSearchValue(event.target.value)
+                    setSuggestionsOpen(true)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setSuggestionsOpen(false)
+                  }}
                   placeholder="Search products"
                   aria-label="Search products"
                   className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
@@ -195,12 +222,15 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
                   Search
                 </button>
               </div>
-              <ProductSearchResults
-                {...searchResults}
-                query={searchValue}
-                className="absolute left-0 right-0 top-full mt-2"
-                onSelect={closeSearchResults}
-              />
+              {suggestionsOpen && (
+                <ProductSearchResults
+                  {...searchResults}
+                  error={searchError}
+                  query={searchValue}
+                  className="absolute left-0 right-0 top-full mt-2"
+                  onSelect={closeSearchResults}
+                />
+              )}
             </div>
           </form>
 
@@ -351,6 +381,7 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
             onSubmit={handleSearch}
             role="search"
             aria-label="Product search"
+            data-header-search
             className="pb-3 lg:hidden"
           >
             <div className="relative">
@@ -360,7 +391,14 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
                   ref={searchInputRef}
                   type="search"
                   value={searchValue}
-                  onChange={(event) => setSearchValue(event.target.value)}
+                  onFocus={() => setSuggestionsOpen(true)}
+                  onChange={(event) => {
+                    setSearchValue(event.target.value)
+                    setSuggestionsOpen(true)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setSuggestionsOpen(false)
+                  }}
                   placeholder="Search products"
                   aria-label="Search products"
                   className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
@@ -372,15 +410,18 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
                   Search
                 </button>
               </div>
-              <ProductSearchResults
-                {...searchResults}
-                query={searchValue}
-                className="absolute left-0 right-0 top-full mt-2"
-                onSelect={() => {
-                  closeSearchResults()
-                  setSearchOpen(false)
-                }}
-              />
+              {suggestionsOpen && (
+                <ProductSearchResults
+                  {...searchResults}
+                  error={searchError}
+                  query={searchValue}
+                  className="absolute left-0 right-0 top-full mt-2"
+                  onSelect={() => {
+                    closeSearchResults()
+                    setSearchOpen(false)
+                  }}
+                />
+              )}
             </div>
           </form>
         )}
