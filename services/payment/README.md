@@ -38,6 +38,10 @@ Stripe webhook ──▶ POST /api/webhooks/payments (TS API, signature check)
 All queues are durable and all messages are persistent. RPC replies are
 correlation-matched; unmatched correlation IDs are ignored.
 
+On successful payment, the confirmation email includes the order ID, item
+names/SKUs, quantities, unit prices, coupon, discount and order totals. Failed
+and canceled payment emails continue to report their status.
+
 Statuses are normalised before being stored: `success`, `paid` and `succeeded`
 become `success`; `cancelled` becomes `canceled`. Only `success` decrements
 stock. Repeated webhook deliveries are idempotent because the status update is

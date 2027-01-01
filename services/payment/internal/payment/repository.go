@@ -16,6 +16,7 @@ type Repository interface {
 	CreatePayment(ctx context.Context, input NewPayment) (Payment, error)
 	FindPendingPayment(ctx context.Context, orderID string) (*Payment, error)
 	FindUserEmail(ctx context.Context, userID string) (string, error)
+	FindOrderDetails(ctx context.Context, orderID string) (OrderEmailDetails, error)
 	ApplyPaymentStatus(ctx context.Context, status, orderID string) (bool, error)
 }
 
@@ -98,6 +99,91 @@ func (r *PGRepository) FindUserEmail(ctx context.Context, userID string) (string
 		return "", fmt.Errorf("find user %s: %w", userID, err)
 	}
 	return email, nil
+}
+
+func (r *PGRepository) FindOrderDetails(ctx context.Context, orderID string) (OrderEmailDetails, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT
+			o.id::text,
+			o.subtotal::text,
+			COALESCE(o.discount, 0)::text,
+			COALESCE(o.coupon_code, ''),
+			o.total::text,
+			p.name,
+			COALESCE(ps.sku, ''),
+			oi.quantity,
+			oi.unit_price::text
+		FROM orders o
+		JOIN order_items oi ON oi.order_id = o.id
+		JOIN products_skus ps ON ps.id = oi.products_sku_id
+		JOIN products p ON p.id = ps.product_id
+		WHERE o.id = $1
+		ORDER BY oi.created_at
+	`, orderID)
+	if err != nil {
+		return OrderEmailDetails{}, fmt.Errorf("query order details for %s: %w", orderID, err)
+	}
+	defer rows.Close()
+
+	var details OrderEmailDetails
+	for rows.Next() {
+		var (
+			orderIDValue  string
+			subtotalText  string
+			discountText  string
+			couponCode    string
+			totalText     string
+			productName   string
+			sku           string
+			quantity      int
+			unitPriceText string
+		)
+		if err := rows.Scan(
+			&orderIDValue,
+			&subtotalText,
+			&discountText,
+			&couponCode,
+			&totalText,
+			&productName,
+			&sku,
+			&quantity,
+			&unitPriceText,
+		); err != nil {
+			return OrderEmailDetails{}, fmt.Errorf("scan order details for %s: %w", orderID, err)
+		}
+
+		if details.OrderID == "" {
+			details.OrderID = orderIDValue
+			details.CouponCode = couponCode
+			if details.Subtotal, err = strconv.ParseFloat(subtotalText, 64); err != nil {
+				return OrderEmailDetails{}, fmt.Errorf("parse order subtotal %q: %w", subtotalText, err)
+			}
+			if details.Discount, err = strconv.ParseFloat(discountText, 64); err != nil {
+				return OrderEmailDetails{}, fmt.Errorf("parse order discount %q: %w", discountText, err)
+			}
+			if details.Total, err = strconv.ParseFloat(totalText, 64); err != nil {
+				return OrderEmailDetails{}, fmt.Errorf("parse order total %q: %w", totalText, err)
+			}
+		}
+
+		unitPrice, err := strconv.ParseFloat(unitPriceText, 64)
+		if err != nil {
+			return OrderEmailDetails{}, fmt.Errorf("parse item unit price %q: %w", unitPriceText, err)
+		}
+		details.Items = append(details.Items, OrderEmailItem{
+			ProductName: productName,
+			SKU:         sku,
+			Quantity:    quantity,
+			UnitPrice:   unitPrice,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return OrderEmailDetails{}, fmt.Errorf("read order details for %s: %w", orderID, err)
+	}
+	if details.OrderID == "" {
+		return OrderEmailDetails{}, fmt.Errorf("no order details found for %s", orderID)
+	}
+	return details, nil
 }
 
 // ApplyPaymentStatus updates the payment and order statuses. On "success" it

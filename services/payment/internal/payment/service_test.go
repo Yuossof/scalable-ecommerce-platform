@@ -3,20 +3,23 @@ package payment
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
 type fakeRepository struct {
-	existing       *Payment
-	created        *NewPayment
-	appliedStatus  string
-	appliedOrderID string
-	changed        bool
-	email          string
-	createErr      error
-	findErr        error
-	applyErr       error
-	emailErr       error
+	existing        *Payment
+	created         *NewPayment
+	appliedStatus   string
+	appliedOrderID  string
+	changed         bool
+	email           string
+	orderDetails    *OrderEmailDetails
+	createErr       error
+	findErr         error
+	applyErr        error
+	emailErr        error
+	orderDetailsErr error
 }
 
 func (f *fakeRepository) CreatePayment(_ context.Context, input NewPayment) (Payment, error) {
@@ -40,6 +43,16 @@ func (f *fakeRepository) FindPendingPayment(_ context.Context, _ string) (*Payme
 
 func (f *fakeRepository) FindUserEmail(_ context.Context, _ string) (string, error) {
 	return f.email, f.emailErr
+}
+
+func (f *fakeRepository) FindOrderDetails(_ context.Context, _ string) (OrderEmailDetails, error) {
+	if f.orderDetailsErr != nil {
+		return OrderEmailDetails{}, f.orderDetailsErr
+	}
+	if f.orderDetails == nil {
+		return OrderEmailDetails{}, errors.New("order details not configured")
+	}
+	return *f.orderDetails, nil
 }
 
 func (f *fakeRepository) ApplyPaymentStatus(_ context.Context, status, orderID string) (bool, error) {
@@ -165,7 +178,25 @@ func TestCreatePaymentIntentRejectsInvalidAmount(t *testing.T) {
 }
 
 func TestHandlePaymentEventSuccess(t *testing.T) {
-	repo := &fakeRepository{changed: true, email: "user@example.com"}
+	repo := &fakeRepository{
+		changed: true,
+		email:   "user@example.com",
+		orderDetails: &OrderEmailDetails{
+			OrderID:    "order-1",
+			Subtotal:   30,
+			Discount:   5,
+			CouponCode: "SAVE5",
+			Total:      25,
+			Items: []OrderEmailItem{
+				{
+					ProductName: "Shirt <Limited>",
+					SKU:         "SHIRT-M",
+					Quantity:    2,
+					UnitPrice:   15,
+				},
+			},
+		},
+	}
 	publisher := &fakePublisher{}
 	service := NewService(repo, &fakeGateway{}, publisher)
 
@@ -179,9 +210,21 @@ func TestHandlePaymentEventSuccess(t *testing.T) {
 		t.Fatalf("expected one notification, got %+v", publisher.messages)
 	}
 	message := publisher.messages[0]
-	if message.Email != "user@example.com" || message.Subject != "Order Confirmed" ||
-		message.Body != "Your order has been confirmed" {
+	if message.Email != "user@example.com" || message.Subject != "Order Confirmed" {
 		t.Fatalf("unexpected notification: %+v", message)
+	}
+	for _, detail := range []string{
+		"order-1",
+		"Shirt &lt;Limited&gt;",
+		"SHIRT-M",
+		"Coupon: SAVE5",
+		"$30.00",
+		"$5.00",
+		"$25.00",
+	} {
+		if !strings.Contains(message.Body, detail) {
+			t.Errorf("confirmation body missing %q: %s", detail, message.Body)
+		}
 	}
 }
 

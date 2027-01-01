@@ -22,7 +22,8 @@ Stripe webhook ──▶ API ──▶ payment_queue ──▶ Payment Service �
 - The API verifies Stripe webhooks and publishes payment events to the durable
   `payment_queue`.
 - The [payment service](../payment) consumes those events, applies the
-  payment/order/inventory changes, and publishes payment-status emails.
+  payment/order/inventory changes, and publishes payment-status emails. A
+  successful-payment confirmation includes the order's item and total details.
 - This service consumes the `notifications` queue in
   [`internal/notification/server.go`](./internal/notification/server.go) and sends
   the email through Resend.

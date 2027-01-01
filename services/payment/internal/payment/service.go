@@ -131,6 +131,14 @@ func (s *Service) HandlePaymentEvent(ctx context.Context, event PaymentEvent) er
 		return nil
 	}
 	message.Email = email
+	if status == StatusSuccess {
+		orderDetails, err := s.repo.FindOrderDetails(ctx, orderID)
+		if err != nil {
+			log.Printf("Cannot load order details for confirmation email for order %s: %v", orderID, err)
+		} else {
+			message.Body = BuildOrderEmail(orderDetails)
+		}
+	}
 
 	if err := s.notifications.Publish(ctx, message); err != nil {
 		log.Printf("Failed to publish notification for order %s: %v", orderID, err)
