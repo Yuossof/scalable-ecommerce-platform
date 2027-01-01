@@ -108,6 +108,16 @@ export class ProductsController {
     }
   }
 
+  searchProducts = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const query = typeof req.query.q === "string" ? req.query.q : ""
+      const products = await this.productService.searchProducts(query)
+      return res.status(200).json({ data: products, success: true })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   getCollections = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const collections = await this.productService.getCollections()

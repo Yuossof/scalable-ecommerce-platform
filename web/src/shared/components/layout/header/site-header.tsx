@@ -19,6 +19,8 @@ import {
 } from "lucide-react"
 import { useDispatch, useSelector } from "react-redux"
 import { storeConfig } from "@/conf/config.store"
+import ProductSearchResults from "@/features/products/components/product-search-results"
+import { useProductSearch } from "@/features/products/use-product-search"
 import { useAuth } from "@/hooks/useAuth"
 import { cn } from "@/shared/lib/utils"
 import type { AppDispatch, RootState } from "@/store"
@@ -110,6 +112,7 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
   const [searchValue, setSearchValue] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchResults = useProductSearch(searchValue)
 
   useEffect(() => {
     if (isAuthenticated) dispatch(fetchCartItems())
@@ -123,8 +126,11 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
     event.preventDefault()
     const value = searchValue.trim()
     setSearchOpen(false)
+    setSearchValue("")
     router.push(value ? `/shop?q=${encodeURIComponent(value)}` : "/shop")
   }
+
+  const closeSearchResults = () => setSearchValue("")
 
   const handleLogout = async () => {
     await logout()
@@ -169,24 +175,32 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
             onSubmit={handleSearch}
             role="search"
             aria-label="Product search"
-            className="hidden min-w-0 flex-1 lg:block"
+            className="relative hidden min-w-0 flex-1 lg:block"
           >
-            <div className="mx-auto flex h-10 max-w-xl items-center rounded-lg border border-border bg-secondary pl-3 pr-1 transition-colors focus-within:border-foreground focus-within:bg-background">
-              <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <input
-                type="search"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="Search products"
-                aria-label="Search products"
-                className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            <div className="relative mx-auto max-w-xl">
+              <div className="flex h-10 items-center rounded-lg border border-border bg-secondary pl-3 pr-1 transition-colors focus-within:border-foreground focus-within:bg-background">
+                <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  placeholder="Search products"
+                  aria-label="Search products"
+                  className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="submit"
+                  className="h-8 shrink-0 rounded-md bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  Search
+                </button>
+              </div>
+              <ProductSearchResults
+                {...searchResults}
+                query={searchValue}
+                className="absolute left-0 right-0 top-full mt-2"
+                onSelect={closeSearchResults}
               />
-              <button
-                type="submit"
-                className="h-8 shrink-0 rounded-md bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                Search
-              </button>
             </div>
           </form>
 
@@ -339,23 +353,34 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
             aria-label="Product search"
             className="pb-3 lg:hidden"
           >
-            <div className="flex h-10 items-center rounded-lg border border-border bg-secondary pl-3 pr-1 transition-colors focus-within:border-foreground focus-within:bg-background">
-              <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="Search products"
-                aria-label="Search products"
-                className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            <div className="relative">
+              <div className="flex h-10 items-center rounded-lg border border-border bg-secondary pl-3 pr-1 transition-colors focus-within:border-foreground focus-within:bg-background">
+                <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  placeholder="Search products"
+                  aria-label="Search products"
+                  className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="submit"
+                  className="h-8 shrink-0 rounded-md bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  Search
+                </button>
+              </div>
+              <ProductSearchResults
+                {...searchResults}
+                query={searchValue}
+                className="absolute left-0 right-0 top-full mt-2"
+                onSelect={() => {
+                  closeSearchResults()
+                  setSearchOpen(false)
+                }}
               />
-              <button
-                type="submit"
-                className="h-8 shrink-0 rounded-md bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                Search
-              </button>
             </div>
           </form>
         )}

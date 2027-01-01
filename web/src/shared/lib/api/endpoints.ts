@@ -42,6 +42,7 @@ export const API_ENDPOINTS = {
     DELETE_SKU: (skuId: string) => `/products/skus/${skuId}`,
     SET_COMPARE_PRICE: (skuId: string) => `/products/skus/${skuId}/compare-price`,
     GET_WITH_SKUS: "/products/products-skus",
+    SEARCH: "/products/search",
     GET_COLLECTIONS: "/products/collections",
     GET_ONE: (productId: string) => `/products/${productId}`,
   },

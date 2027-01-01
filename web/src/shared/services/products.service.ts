@@ -47,6 +47,11 @@ interface ProductResponse {
   success?: boolean;
 }
 
+interface ProductSearchResponse {
+  data: RawProduct[];
+  success?: boolean;
+}
+
 /**
  * `GET /products` is paginated but returns neither price/stock nor SKUs, so it
  * is only useful for lightweight listings. Prefer {@link getProductsWithSkus}
@@ -92,6 +97,22 @@ export const getShopProductsService = async (
         prices: {},
       },
     };
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+/** Search a small list of catalog products for live search suggestions. */
+export const searchProductsService = async (
+  query: string,
+  signal?: AbortSignal
+): Promise<Product[]> => {
+  try {
+    const res = await axiosInstanace.get<ProductSearchResponse>(
+      API_ENDPOINTS.PRODUCTS.SEARCH,
+      { params: { q: query }, signal }
+    );
+    return mapProducts(res.data.data);
   } catch (error) {
     throw handleApiError(error);
   }

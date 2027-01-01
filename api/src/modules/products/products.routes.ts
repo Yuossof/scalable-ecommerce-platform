@@ -103,6 +103,7 @@ router.patch("/:productId/featured", isAuthenticated, requireRole("admin", "supe
 
 router.get("/products-skus", productsController.getProductsWithSkus)
 router.get("/collections", productsController.getCollections)
+router.get("/search", productsController.searchProducts)
 router.get("/", productsController.getProducts)
 router.get("/:productId", productsController.getProduct)
 

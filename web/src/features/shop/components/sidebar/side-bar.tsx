@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Check, Search } from "lucide-react";
 import { CategoryImage } from "@/shared/components/category-image";
+import ProductSearchResults from "@/features/products/components/product-search-results";
+import { useProductSearch } from "@/features/products/use-product-search";
 import { cn } from "@/shared/lib/utils";
 import type { Category } from "@/shared/types/api";
 import { PRICE_RANGES } from "@/features/shop/lib/shop-filters";
@@ -16,6 +19,51 @@ interface ShopSidebarProps {
   onSelectCategory: (slug: string) => void;
   onTogglePrice: (value: string) => void;
 }
+
+const ProductSearchField = ({
+  query,
+  onSearch,
+}: {
+  query: string;
+  onSearch: (value: string) => void;
+}) => {
+  const [searchValue, setSearchValue] = useState(query);
+  const searchResults = useProductSearch(searchValue);
+
+  return (
+    <>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSearch(searchValue);
+        }}
+        className="relative"
+      >
+        <label htmlFor="shop-filter-search" className="sr-only">
+          Search products
+        </label>
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          id="shop-filter-search"
+          type="search"
+          name="q"
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+          placeholder="Search products"
+          className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
+        />
+      </form>
+      <ProductSearchResults
+        {...searchResults}
+        query={searchValue}
+        className="mt-2"
+      />
+    </>
+  );
+};
 
 const ShopSidebar = ({
   items,
@@ -36,31 +84,7 @@ const ShopSidebar = ({
 
   return (
     <div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = new FormData(event.currentTarget).get("q");
-          onSearch(typeof value === "string" ? value : "");
-        }}
-        className="relative"
-      >
-        <label htmlFor="shop-filter-search" className="sr-only">
-          Search products
-        </label>
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <input
-          id="shop-filter-search"
-          type="search"
-          name="q"
-          defaultValue={query}
-          key={query}
-          placeholder="Search products"
-          className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
-        />
-      </form>
+      <ProductSearchField key={query} query={query} onSearch={onSearch} />
 
       <section className="mt-7" aria-labelledby="filter-categories-heading">
         <h2 id="filter-categories-heading" className="eyebrow text-muted-foreground">

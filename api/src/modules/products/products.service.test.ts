@@ -155,6 +155,41 @@ describe("ProductsService.listCatalogWithSkus", () => {
     });
 });
 
+describe("ProductsService.searchProducts", () => {
+    it("returns a bounded catalog match list for a normalized search query", async () => {
+        let receivedFilters: NormalizedProductListQuery | undefined;
+        let receivedPagination: { limit: number; offset: number } | undefined;
+        const service = new ProductsService({
+            findCatalogWithSkus: async (
+                filters: NormalizedProductListQuery,
+                pagination: { limit: number; offset: number }
+            ) => {
+                receivedFilters = filters;
+                receivedPagination = pagination;
+                return [{ id: "product-1", name: "Desk Lamp" }];
+            },
+        } as never, {} as never);
+
+        const products = await service.searchProducts("  desk lamp ");
+
+        assert.equal(receivedFilters?.q, "desk lamp");
+        assert.deepEqual(receivedPagination, { limit: 8, offset: 0 });
+        assert.deepEqual(products, [{ id: "product-1", name: "Desk Lamp" }]);
+    });
+
+    it("does not query the catalog for searches shorter than two characters", async () => {
+        let queried = false;
+        const service = new ProductsService({
+            findCatalogWithSkus: async () => {
+                queried = true;
+            },
+        } as never, {} as never);
+
+        assert.deepEqual(await service.searchProducts(" x "), []);
+        assert.equal(queried, false);
+    });
+});
+
 describe("ProductsService admin CRUD", () => {
     it("creates product using cover_url when file is omitted and supports update & soft-delete", async () => {
         let deletedId = "";

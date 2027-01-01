@@ -21,6 +21,7 @@ type CollectionProduct = IProduct & {
 }
 
 const COLLECTION_LIMIT = 8
+const PRODUCT_SEARCH_LIMIT = 8
 const DEFAULT_SHOP_PAGE_SIZE = 12
 const MAX_SHOP_PAGE_SIZE = 100
 const VALID_SORT_OPTIONS = new Set<ProductSortOption>(["newest", "price-asc", "price-desc"])
@@ -359,6 +360,20 @@ export class ProductsService {
             },
             facets,
         };
+    }
+
+    async searchProducts(query: string) {
+        const normalizedQuery = query.trim();
+        if (normalizedQuery.length < 2) return [];
+
+        const filters = this.normalizeCatalogQuery({
+            q: normalizedQuery,
+            limit: PRODUCT_SEARCH_LIMIT,
+        });
+        return this.productRepository.findCatalogWithSkus(filters, {
+            limit: PRODUCT_SEARCH_LIMIT,
+            offset: 0,
+        });
     }
 
     normalizeCatalogQuery(raw: RawProductListQuery): NormalizedProductListQuery {
