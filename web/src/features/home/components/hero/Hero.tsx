@@ -118,6 +118,17 @@ const Hero = () => {
           <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[520px]">
             {banners.map((banner, index) => {
               const active = index === activeSlide
+              const image = (
+                <Image
+                  src={banner.image}
+                  alt={`Promotional banner ${index + 1}`}
+                  fill
+                  unoptimized
+                  priority={index === 0}
+                  sizes="100vw"
+                  className="object-cover"
+                />
+              )
               return (
                 <div
                   key={banner.id}
@@ -134,15 +145,17 @@ const Hero = () => {
                         : "pointer-events-none translate-x-6 opacity-0"
                   )}
                 >
-                  <Image
-                    src={banner.image}
-                    alt={`Promotional banner ${index + 1}`}
-                    fill
-                    unoptimized
-                    priority={index === 0}
-                    sizes="100vw"
-                    className="object-cover"
-                  />
+                  {banner.link ? (
+                    <a
+                      href={banner.link}
+                      aria-label={`Open promotion ${index + 1}`}
+                      className="absolute inset-0"
+                    >
+                      {image}
+                    </a>
+                  ) : (
+                    image
+                  )}
                 </div>
               )
             })}

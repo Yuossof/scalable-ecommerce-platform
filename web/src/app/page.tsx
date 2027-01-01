@@ -15,7 +15,7 @@ const Home = () => {
       <Hero />
       <Categories />
       <FeaturedProducts />
-      <FeaturesStrip />
+      {/* <FeaturesStrip /> */}
 
       <ProductSection
         title="New Arrivals"

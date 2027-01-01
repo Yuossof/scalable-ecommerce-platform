@@ -289,6 +289,7 @@ export interface BannerPayloadInput {
   display_order?: number | null;
   image?: string;
   imageFile?: File | null;
+  link?: string | null;
 }
 
 export const createAdminBannerService = async (
@@ -298,6 +299,9 @@ export const createAdminBannerService = async (
     const formData = new FormData();
     if (input.display_order !== undefined && input.display_order !== null) {
       formData.append("display_order", String(input.display_order));
+    }
+    if (input.link) {
+      formData.append("link", input.link);
     }
     if (input.imageFile) {
       formData.append("image", input.imageFile);
@@ -327,6 +331,9 @@ export const updateAdminBannerService = async (
         "display_order",
         input.display_order === null ? "" : String(input.display_order)
       );
+    }
+    if (input.link !== undefined) {
+      formData.append("link", input.link ?? "");
     }
     if (input.imageFile) {
       formData.append("image", input.imageFile);

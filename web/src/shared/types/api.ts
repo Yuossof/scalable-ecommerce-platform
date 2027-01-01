@@ -39,6 +39,7 @@ export interface Category {
 export interface Banner {
   id: string;
   image: string;
+  link: string | null;
   display_order: number | null;
   created_at?: string | null;
 }

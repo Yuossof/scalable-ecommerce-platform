@@ -51,6 +51,7 @@ export default function BannersManager() {
   const [displayOrder, setDisplayOrder] = useState("")
   const [imageUrl, setImageUrl] = useState("")
   const [imageFile, setImageFile] = useState<File | null>(null)
+  const [linkUrl, setLinkUrl] = useState("")
 
   const [deleting, setDeleting] = useState<Banner | null>(null)
   const [deletingLoading, setDeletingLoading] = useState(false)
@@ -60,6 +61,7 @@ export default function BannersManager() {
     setDisplayOrder("")
     setImageUrl("")
     setImageFile(null)
+    setLinkUrl("")
     setModalOpen(true)
   }
 
@@ -72,6 +74,7 @@ export default function BannersManager() {
     )
     setImageUrl(banner.image)
     setImageFile(null)
+    setLinkUrl(banner.link ?? "")
     setModalOpen(true)
   }
 
@@ -79,6 +82,7 @@ export default function BannersManager() {
     e.preventDefault()
 
     const trimmedUrl = imageUrl.trim()
+    const trimmedLink = linkUrl.trim()
     if (!editing && !imageFile && !trimmedUrl) {
       toast.error("Please upload an image file or provide an image URL")
       return
@@ -101,6 +105,7 @@ export default function BannersManager() {
         display_order: parsedOrder,
         image: trimmedUrl || undefined,
         imageFile,
+        link: trimmedLink || null,
       }
       if (editing) {
         await updateAdminBannerService(editing.id, payload)
@@ -170,6 +175,7 @@ export default function BannersManager() {
                 <TableRow>
                   <TableHead>Preview</TableHead>
                   <TableHead>Display Order</TableHead>
+                  <TableHead>Link</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -193,6 +199,21 @@ export default function BannersManager() {
                       <Badge variant="secondary" className="font-mono text-xs tabular-nums">
                         {banner.display_order ?? "—"}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="max-w-48 truncate text-sm">
+                      {banner.link ? (
+                        <a
+                          href={banner.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary underline underline-offset-4"
+                          title={banner.link}
+                        >
+                          {banner.link}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {banner.created_at
@@ -233,7 +254,7 @@ export default function BannersManager() {
           <DialogHeader>
             <DialogTitle>{editing ? "Edit Banner" : "Add Banner"}</DialogTitle>
             <DialogDescription>
-              Upload a banner image or provide a URL, and optionally set its carousel order.
+              Upload a banner image or provide a URL, and optionally set its carousel order and click-through link.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSave} className="mt-5 space-y-4">
@@ -266,6 +287,15 @@ export default function BannersManager() {
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(e.target.value)}
                 placeholder="1"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="banner-link">Click-through Link (optional)</Label>
+              <Input
+                id="banner-link"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                placeholder="https://... or /collections/sale"
               />
             </div>
             <DialogFooter>

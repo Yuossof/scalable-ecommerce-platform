@@ -20,6 +20,29 @@ function parseDisplayOrder(
   return parsed;
 }
 
+function parseBannerLink(
+  value: string | null | undefined
+): string | null | undefined {
+  if (value === undefined) return undefined;
+  const link = value?.trim();
+  if (!link) return null;
+  if (link.startsWith("/") && !link.startsWith("//")) return link;
+
+  try {
+    const url = new URL(link);
+    if (url.protocol === "http:" || url.protocol === "https:") return link;
+  } catch {
+    // Invalid URLs are reported below.
+  }
+
+  throw new BaseError(
+    "InvalidBanner",
+    400,
+    true,
+    "link must be an HTTP(S) URL or a root-relative path"
+  );
+}
+
 export class BannersService {
   private repository: BannersRepository;
   private s3StorageService: S3StorageService;
@@ -56,12 +79,13 @@ export class BannersService {
     }
 
     const displayOrder = parseDisplayOrder(data?.display_order) ?? null;
+    const link = parseBannerLink(data?.link) ?? null;
 
     const imageUrl = image
       ? await this.s3StorageService.uploadImage(image, "banners")
       : (providedImage as string);
 
-    return this.repository.create(imageUrl, displayOrder);
+    return this.repository.create(imageUrl, displayOrder, link);
   }
 
   async update(
@@ -75,13 +99,14 @@ export class BannersService {
     }
 
     const displayOrder = parseDisplayOrder(data?.display_order);
+    const link = parseBannerLink(data?.link);
     const providedImage = data?.image?.trim();
 
     const imageUrl = image
       ? await this.s3StorageService.uploadImage(image, "banners")
       : providedImage || undefined;
 
-    const updated = await this.repository.update(id, imageUrl, displayOrder);
+    const updated = await this.repository.update(id, imageUrl, displayOrder, link);
     if (!updated) {
       throw new BaseError("BannerNotFound", 404, true, "Banner not found");
     }

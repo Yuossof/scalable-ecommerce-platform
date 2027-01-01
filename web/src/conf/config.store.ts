@@ -50,7 +50,7 @@ export const storeConfig = {
   ],
 
   // ============================================
-  // 📂 CATEGORIES 
+  //  CATEGORIES 
   // ============================================
   categories: [
     { name: 'Smartphones', slug: 'smartphones', icon: '📱' },
@@ -64,7 +64,7 @@ export const storeConfig = {
   ],
 
   // ============================================
-  // 🔗 NAV LINKS 
+  //  NAV LINKS 
   // ============================================
   navLinks: [
     { name: 'Shop all', href: '/shop' },
@@ -73,7 +73,7 @@ export const storeConfig = {
   ],
 
   // ============================================
-  // ✨ FEATURES - المميزات
+  //  FEATURES 
   // ============================================
   features: [
     { icon: 'Truck', title: 'Free Shipping', desc: 'On orders over \$100' },
