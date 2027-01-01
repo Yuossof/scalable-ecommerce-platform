@@ -15,6 +15,7 @@ app.use(cors({
 }));
 
 app.use(express.json({
+    limit: "50mb",
     verify: (req: Request, _res, buffer) => {
         if (req.originalUrl.includes("/webhooks")) {
             req.rawBody = Buffer.from(buffer);
