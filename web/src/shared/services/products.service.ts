@@ -109,7 +109,7 @@ export const getProductsWithSkusService = async (): Promise<Product[]> => {
   }
 };
 
-/** Single product without SKUs (`GET /products/:productId`). */
+/** Single product with its SKU variants (`GET /products/:productId`). */
 export const getProductByIdService = async (
   productId: string
 ): Promise<Product> => {

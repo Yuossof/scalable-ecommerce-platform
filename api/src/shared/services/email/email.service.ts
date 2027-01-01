@@ -7,7 +7,7 @@ export class EmailService {
         const { error } = await sendMail({
             to: [email],
             subject: "hello",
-            from: "Store <noreply@hop.bridge0.tech>",
+            from: "Store <noreply@shop.bridge0.tech>",
             html: verifyEmailTemplate(verificationLink)
         })
 

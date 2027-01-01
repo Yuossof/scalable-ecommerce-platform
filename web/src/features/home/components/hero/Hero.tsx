@@ -108,6 +108,7 @@ const Hero = () => {
   }
 
   return (
+
     <section
       aria-roledescription="carousel"
       aria-label="Featured promotions"
@@ -115,9 +116,10 @@ const Hero = () => {
     >
       <div className="container-page pb-6 pt-5 lg:pb-8 lg:pt-7">
         <div className="relative overflow-hidden rounded-2xl bg-foreground text-background">
-          <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[520px]">
+          <div className="relative aspect-[4/3] sm:aspect-[16/7] lg:aspect-[3/1]">
             {banners.map((banner, index) => {
               const active = index === activeSlide
+
               const image = (
                 <Image
                   src={banner.image}
@@ -129,6 +131,7 @@ const Hero = () => {
                   className="object-cover"
                 />
               )
+
               return (
                 <div
                   key={banner.id}
@@ -163,7 +166,7 @@ const Hero = () => {
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
 
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 px-6 pb-5 sm:px-10 lg:px-14">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 px-4 pb-4 sm:px-10 sm:pb-5 lg:px-14">
             <div className="flex items-center gap-2">
               {banners.map((banner, index) => (
                 <button
@@ -187,11 +190,12 @@ const Hero = () => {
                 {String(activeSlide + 1).padStart(2, "0")} /{" "}
                 {String(totalSlides).padStart(2, "0")}
               </span>
+
               <button
                 type="button"
                 onClick={() => setIsPlaying((playing) => !playing)}
                 aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
-                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-background/20 bg-black/25 text-background backdrop-blur-xs transition-colors hover:bg-black/40"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-background/20 bg-black/25 text-background backdrop-blur-xs transition-colors hover:bg-black/40 sm:size-10"
               >
                 {isPlaying ? (
                   <Pause aria-hidden="true" className="size-4" />
@@ -199,19 +203,21 @@ const Hero = () => {
                   <Play aria-hidden="true" className="size-4" />
                 )}
               </button>
+
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous slide"
-                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-background/20 bg-black/25 text-background backdrop-blur-xs transition-colors hover:bg-black/40"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-background/20 bg-black/25 text-background backdrop-blur-xs transition-colors hover:bg-black/40 sm:size-10"
               >
                 <ChevronLeft aria-hidden="true" className="size-5" />
               </button>
+
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next slide"
-                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg bg-background text-foreground transition-colors hover:bg-background/90"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg bg-background text-foreground transition-colors hover:bg-background/90 sm:size-10"
               >
                 <ChevronRight aria-hidden="true" className="size-5" />
               </button>
@@ -220,6 +226,7 @@ const Hero = () => {
         </div>
       </div>
     </section>
+
   )
 }
 

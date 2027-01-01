@@ -3,7 +3,7 @@ export const storeConfig = {
   // ============================================
   // STORE INFO 
   // ============================================
-  name: 'TechZone',
+  name: 'Store',
   tagline: 'Premium Electronics',
   logo: '/logo.svg',
   

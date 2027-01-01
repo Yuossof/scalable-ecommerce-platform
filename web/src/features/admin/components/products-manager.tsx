@@ -23,6 +23,7 @@ import {
 import { getCategoriesService } from "@/shared/services/categories.service"
 import { getShopProductsService } from "@/shared/services/products.service"
 import { getProductMaxPrice, getProductMinPrice, getProductStock } from "@/shared/lib/api/mappers"
+import ProductDetailsDialog from "./product-details-dialog"
 import { useToast } from "@/shared/hooks/use-toast"
 import { ApiError } from "@/shared/lib/errors/apiError"
 import type { Product, Sku } from "@/shared/types/api"
@@ -111,6 +112,7 @@ export default function ProductsManager() {
   // Delete Product Modal
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
   const [deletingLoading, setDeletingLoading] = useState(false)
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
   // SKUs Manager Modal
   const [skuProduct, setSkuProduct] = useState<Product | null>(null)
@@ -311,7 +313,7 @@ export default function ProductsManager() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Products &amp; SKUs</h1>
           <p className="text-sm text-muted-foreground">
-            Create, edit, feature, and manage inventory variants for your catalog.
+            Click a product name to view its details and SKUs. Manage catalog inventory here.
           </p>
         </div>
         <Button onClick={openCreateProduct}>
@@ -421,9 +423,14 @@ export default function ProductsManager() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-medium text-foreground max-w-[240px]">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProduct(product)}
+                              className="block max-w-[240px] cursor-pointer truncate text-left font-medium text-foreground hover:underline"
+                              aria-label={`View details for ${product.name}`}
+                            >
                               {product.name}
-                            </p>
+                            </button>
                             <p className="truncate text-xs text-muted-foreground max-w-[240px]">
                               {product.summary || "No summary"}
                             </p>
@@ -866,6 +873,12 @@ export default function ProductsManager() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ProductDetailsDialog
+        open={Boolean(selectedProduct)}
+        onOpenChange={(open) => !open && setSelectedProduct(null)}
+        product={selectedProduct}
+      />
     </div>
   )
 }

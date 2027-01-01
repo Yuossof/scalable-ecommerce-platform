@@ -7,9 +7,11 @@ import {
   getAdminOrdersService,
   updateAdminOrderStatusService,
 } from "@/shared/services/admin.service"
+import { getProductByIdService } from "@/shared/services/products.service"
+import ProductDetailsDialog from "./product-details-dialog"
 import { useToast } from "@/shared/hooks/use-toast"
 import { ApiError } from "@/shared/lib/errors/apiError"
-import type { AdminOrder } from "@/shared/types/api"
+import type { AdminOrder, OrderItem } from "@/shared/types/api"
 import { Badge } from "@/shared/ui/badge"
 import { Button } from "@/shared/ui/button"
 import { Card, CardContent } from "@/shared/ui/card"
@@ -56,6 +58,7 @@ export default function OrdersManager() {
   const [page, setPage] = useState(1)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null)
+  const [selectedProductItem, setSelectedProductItem] = useState<OrderItem | null>(null)
 
   const { data, isLoading, mutate } = useSWR(
     ["admin/orders", search, statusFilter, paymentFilter, page],
@@ -72,6 +75,23 @@ export default function OrdersManager() {
 
   const orders = data?.orders ?? []
   const meta = data?.meta
+  const selectedProductId = selectedProductItem?.product_id ?? null
+  const {
+    data: selectedProduct,
+    isLoading: isProductLoading,
+    error: productError,
+  } = useSWR(
+    selectedProductId
+      ? (["admin/order-product", selectedProductId] as const)
+      : null,
+    ([, productId]) => getProductByIdService(productId),
+    { revalidateOnFocus: false }
+  )
+
+  const closeOrderDetails = () => {
+    setSelectedOrder(null)
+    setSelectedProductItem(null)
+  }
 
   const handleStatusChange = async (orderId: string, nextStatus: string) => {
     setUpdatingId(orderId)
@@ -268,9 +288,9 @@ export default function OrdersManager() {
       {/* Order Details Dialog */}
       <Dialog
         open={Boolean(selectedOrder)}
-        onOpenChange={(open) => !open && setSelectedOrder(null)}
+        onOpenChange={(open) => !open && closeOrderDetails()}
       >
-        <DialogContent className="max-w-xl" onClose={() => setSelectedOrder(null)}>
+        <DialogContent className="max-w-xl" onClose={closeOrderDetails}>
           <DialogHeader>
             <DialogTitle>Order #{selectedOrder?.id.slice(0, 8)}</DialogTitle>
             <DialogDescription>
@@ -284,9 +304,14 @@ export default function OrdersManager() {
                 {selectedOrder.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between gap-3 p-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProductItem(item)}
+                        className="block max-w-full cursor-pointer truncate text-left text-sm font-medium hover:underline"
+                        aria-label={`View product ${item.product_name ?? "details"}`}
+                      >
                         {item.product_name ?? "Product"}
-                      </p>
+                      </button>
                       <p className="text-xs text-muted-foreground">
                         {item.sku ? `SKU: ${item.sku} · ` : ""}Qty {item.quantity} × $
                         {item.unit_price.toFixed(2)}
@@ -321,6 +346,15 @@ export default function OrdersManager() {
           )}
         </DialogContent>
       </Dialog>
+
+      <ProductDetailsDialog
+        open={Boolean(selectedProductItem)}
+        onOpenChange={(open) => !open && setSelectedProductItem(null)}
+        product={selectedProduct ?? null}
+        orderItem={selectedProductItem}
+        loading={Boolean(selectedProductId && isProductLoading)}
+        hasError={Boolean(productError)}
+      />
     </div>
   )
 }

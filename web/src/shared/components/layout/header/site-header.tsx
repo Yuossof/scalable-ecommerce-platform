@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -152,9 +153,13 @@ const MainHeader = ({ onOpenMenu }: { onOpenMenu: () => void }) => {
             aria-label={`${storeConfig.name} home`}
             className="flex shrink-0 items-center gap-2.5"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-accent font-display text-sm font-bold text-accent-foreground">
-              T
-            </span>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 shrink-0 object-contain"
+            />
             <span className="font-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
               {storeConfig.name}
             </span>
