@@ -10,6 +10,7 @@ import couponRoutes from "../modules/coupons/coupons.routes.js"
 import webhookRoutes from "../modules/webhooks/webhooks.routes.js"
 import userRoutes from "../modules/user/user.routes.js"
 import adminRoutes from "../modules/admin/admin.routes.js"
+import bannerRoutes from "../modules/banners/banners.routes.js"
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.use("/carts", cartRoutes)
 router.use("/addresses", addressRoutes)
 router.use("/favorites", favoriteRoutes)
 router.use("/coupons", couponRoutes)
+router.use("/banners", bannerRoutes)
 
 router.use("/webhooks", webhookRoutes);
 

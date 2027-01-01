@@ -7,6 +7,7 @@ import type {
   AdminOrder,
   AdminStats,
   AdminUser,
+  Banner,
   Category,
   Product,
   RawOrder,
@@ -275,6 +276,78 @@ export const updateAdminCategoryService = async (
 export const deleteAdminCategoryService = async (categoryId: string): Promise<void> => {
   try {
     await axiosInstanace.delete(API_ENDPOINTS.CATEGORIES.DELETE(categoryId));
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                  Banners                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface BannerPayloadInput {
+  display_order?: number | null;
+  image?: string;
+  imageFile?: File | null;
+}
+
+export const createAdminBannerService = async (
+  input: BannerPayloadInput
+): Promise<Banner> => {
+  try {
+    const formData = new FormData();
+    if (input.display_order !== undefined && input.display_order !== null) {
+      formData.append("display_order", String(input.display_order));
+    }
+    if (input.imageFile) {
+      formData.append("image", input.imageFile);
+    } else if (input.image) {
+      formData.append("image", input.image);
+    }
+
+    const res = await axiosInstanace.post<{ data: Banner }>(
+      API_ENDPOINTS.BANNERS.CREATE,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return res.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+export const updateAdminBannerService = async (
+  bannerId: string,
+  input: BannerPayloadInput
+): Promise<Banner> => {
+  try {
+    const formData = new FormData();
+    if (input.display_order !== undefined) {
+      formData.append(
+        "display_order",
+        input.display_order === null ? "" : String(input.display_order)
+      );
+    }
+    if (input.imageFile) {
+      formData.append("image", input.imageFile);
+    } else if (input.image) {
+      formData.append("image", input.image);
+    }
+
+    const res = await axiosInstanace.put<{ data: Banner }>(
+      API_ENDPOINTS.BANNERS.UPDATE(bannerId),
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+    return res.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+export const deleteAdminBannerService = async (bannerId: string): Promise<void> => {
+  try {
+    await axiosInstanace.delete(API_ENDPOINTS.BANNERS.DELETE(bannerId));
   } catch (error) {
     throw handleApiError(error);
   }

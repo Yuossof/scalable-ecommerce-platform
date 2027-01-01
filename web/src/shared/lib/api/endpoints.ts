@@ -23,6 +23,14 @@ export const API_ENDPOINTS = {
     DELETE: (categoryId: string) => `/categories/${categoryId}`,
   },
 
+  BANNERS: {
+    GET: "/banners",
+    GET_ONE: (bannerId: string) => `/banners/${bannerId}`,
+    CREATE: "/banners",
+    UPDATE: (bannerId: string) => `/banners/${bannerId}`,
+    DELETE: (bannerId: string) => `/banners/${bannerId}`,
+  },
+
   PRODUCTS: {
     GET: "/products",
     CREATE: "/products",

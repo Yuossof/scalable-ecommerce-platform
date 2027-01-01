@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import {
   ArrowLeft,
   FolderTree,
+  ImageIcon,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/users", label: "Users & Admins", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
