@@ -281,11 +281,13 @@ Stripe webhook signatures and forwards work over RabbitMQ:
 - [`src/modules/payment/payments.service.ts`](./src/modules/payment/payments.service.ts)
   is a thin RPC client. On order creation it publishes `{ order_id, user_id,
   amount }` to the durable `payment.create` queue and waits for the Go payment
-  service to reply with the payment row and Stripe `client_secret`.
+  service to reply with the payment row and Stripe `client_secret`. After order
+  and payment-intent creation, the API also publishes a best-effort order
+  receipt email containing the order items and totals to `notifications`.
 - The webhook handler publishes `{ paymentIntent, status, event_id, event_type }`
   to `payment_queue`. The Go
-  [payment service](../services/payment) creates PaymentIntents, applies status
-  and inventory changes in a transaction, and publishes customer emails.
+  [payment service](../services/payment) applies payment status and inventory
+  changes in a transaction, and publishes payment-status emails.
 - The Go [notification service](../services/notification) consumes the durable
   `notifications` queue, whose messages contain `email`, `subject`, and `body`.
 

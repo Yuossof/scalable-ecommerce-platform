@@ -5,25 +5,29 @@ consumes messages from RabbitMQ and delivers them with
 [Resend](https://resend.com).
 
 
-## Relationship to the payment service
+## Message producers
 
-The notification service is a **downstream consumer of the Go payment service**,
-not of the web client. The flow is:
+The notification service consumes email messages from RabbitMQ. Both the TypeScript
+API and Go payment service publish to it; the web client never calls this service
+directly. The order and payment flow is:
 
 ```text
-Stripe webhook ──▶ API ──▶ payment_queue ──▶ Payment Service ──▶ notifications queue ──▶ Notification Service ──▶ Resend ──▶ Customer inbox
+POST /api/orders ──▶ API ──▶ notifications queue ──▶ Notification Service ──▶ Resend ──▶ Customer inbox
+Stripe webhook ──▶ API ──▶ payment_queue ──▶ Payment Service ──▶ notifications queue ──▶┘
 ```
 
-- The API verifies the Stripe webhook and publishes the PaymentIntent and status
-  to the durable `payment_queue` queue.
-- The [payment service](../services/payment) consumes that queue, applies the
-  payment/order/inventory changes, resolves the customer email and publishes a
-  notification event to the `notifications` queue.
+- After persisting an order and creating its payment intent, the API resolves
+  the customer's email and publishes an order-receipt message with item and
+  total details.
+- The API verifies Stripe webhooks and publishes payment events to the durable
+  `payment_queue`.
+- The [payment service](../payment) consumes those events, applies the
+  payment/order/inventory changes, and publishes payment-status emails.
 - This service consumes the `notifications` queue in
   [`internal/notification/server.go`](./internal/notification/server.go) and sends
   the email through Resend.
-- Notification delivery is **best-effort** from the payment service's
-  perspective: a publish failure is logged and never blocks the payment event.
+- Notification publishing is **best-effort**: a publish failure is logged and
+  does not fail order creation or payment processing.
 
 ## Message format
 

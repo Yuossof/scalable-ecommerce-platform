@@ -21,6 +21,7 @@ export class CartItemsRepository {
             ci.quantity, 
             ps.id AS sku_id,
             ps.price,
+            ps.sku,
             p.name AS product_name,
             COALESCE(ps.cover, p.cover) AS cover,
             p.summary,

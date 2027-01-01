@@ -66,6 +66,7 @@ flowchart TD
     Stripe -- "webhook (signed)" --> API
     API -- "payment.create (RPC)" --> MQ
     API -- "payment_queue (events)" --> MQ
+    API -- "order receipt email" --> MQ
     MQ --> Pay
     Pay -- "create PaymentIntent" --> Stripe
     Pay -- "notifications queue" --> MQ
@@ -81,9 +82,9 @@ flowchart TD
 
 - The **web** app talks only to the **API**, over REST, using HTTP-only
   cookies. It never talks to the Go services.
-- The **API** verifies Stripe webhook signatures and forwards work over
-  RabbitMQ. It does **not** create PaymentIntents, write payment rows or update
-  inventory.
+- The **API** creates order-receipt emails and verifies Stripe webhook
+  signatures before forwarding payment work over RabbitMQ. It does **not**
+  create PaymentIntents, write payment rows or update inventory.
 - The **payment service** owns Stripe, payment records, order payment status and
   inventory changes.
 - The **notification service** is a stateless downstream consumer. Email

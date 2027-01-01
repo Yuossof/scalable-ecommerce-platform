@@ -1,8 +1,8 @@
 # Payment Service (Go)
 
-Owns all payment processing. The TypeScript API only verifies Stripe webhook
-signatures and forwards events; Stripe PaymentIntents, payment rows, order
-statuses, inventory updates and customer notifications are handled here.
+Owns all payment processing. The TypeScript API creates orders and verifies
+Stripe webhook signatures; Stripe PaymentIntents, payment rows, order statuses,
+inventory updates and payment-status notifications are handled here.
 
 
 ## Flow

@@ -2,6 +2,16 @@ import sql from "../../config/db.js";
 import { ICartItemWithSku, IOrder, IOrderItem, OrderPaymentStatus } from "./orders.types.js";
 
 export class OrdersRepository {
+    async findOrderEmailRecipient(userId: string): Promise<{ name: string; email: string } | undefined> {
+        const [customer] = await sql<{ name: string; email: string }[]>`
+            SELECT name, email
+            FROM users
+            WHERE id = ${userId} AND deleted_at IS NULL
+            LIMIT 1
+        `;
+        return customer;
+    }
+
     async createWithItems(
         userId: string,
         cartId: string,
